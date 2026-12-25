@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Check,
   Database,
@@ -6,6 +6,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { resetLocalOverride } from '../services/gameRepository';
@@ -15,7 +16,11 @@ interface AdminDrawerProps {
   open: boolean;
   onClose: () => void;
   data: GameData;
-  onApproveCheckin: (checkin: CheckinItem, approve: boolean) => Promise<void>;
+  onApproveCheckin: (
+    checkin: CheckinItem,
+    approve: boolean,
+    bonusPoints?: number
+  ) => Promise<void>;
   onUpdateZaloUrl: (url: string) => Promise<void>;
   onReload: () => Promise<void>;
 }
@@ -28,13 +33,42 @@ export function AdminDrawer({
   onUpdateZaloUrl,
   onReload,
 }: AdminDrawerProps) {
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'all'>('pending');
+  const [spotFilter, setSpotFilter] = useState<number | 'all'>('all');
+  const [zoomPhotoUrl, setZoomPhotoUrl] = useState<string | null>(null);
   const [zaloInput, setZaloInput] = useState(data.event.zaloGroupUrl);
   const [savingZalo, setSavingZalo] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState('');
+
+  const filteredCheckins = useMemo(() => {
+    return data.checkins.filter((c) => {
+      if (statusFilter === 'pending' && c.status !== 'pending') return false;
+      if (spotFilter !== 'all' && c.spotId !== spotFilter) return false;
+      return true;
+    });
+  }, [data.checkins, statusFilter, spotFilter]);
 
   if (!open) return null;
 
-  const pendingCheckins = data.checkins.filter((c) => c.status === 'pending');
+  const pendingCount = data.checkins.filter((c) => c.status === 'pending').length;
+
+  async function handleGrade(item: CheckinItem, approve: boolean, bonus = 0) {
+    setBusyId(item.id);
+    setToast('');
+    try {
+      await onApproveCheckin(item, approve, bonus);
+      setToast(
+        approve
+          ? `Đã chấm ĐÚNG cho bài nộp${bonus > 0 ? ` (+${bonus}đ thưởng thẩm mỹ)` : ''}!`
+          : 'Đã đánh dấu chưa đạt.'
+      );
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'Lỗi khi chấm bài.');
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function handleSaveZalo() {
     setSavingZalo(true);
@@ -74,16 +108,16 @@ export function AdminDrawer({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF8F4] h-dvh overflow-y-auto p-5 shadow-2xl flex flex-col gap-5"
+        className="w-full max-w-lg bg-[#FAF8F4] h-dvh overflow-y-auto p-5 shadow-2xl flex flex-col gap-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E6E0D5] pb-3.5">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#9C611F] flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Quyền Admin BTC (Alpha Academy)
+              Admin BTC · sangddfrankie@gmail.com
             </div>
-            <h2 className="text-lg font-extrabold text-[#1E3329]">Bảng Điều Khiển BTC</h2>
+            <h2 className="text-lg font-extrabold text-[#1E3329]">Chấm Đáp Án Đêm Gala</h2>
           </div>
           <button
             type="button"
@@ -106,13 +140,13 @@ export function AdminDrawer({
           <div>
             <div className="font-bold">
               {data.source === 'supabase'
-                ? 'Đang đồng bộ trực tiếp Supabase Alpha Academy'
-                : 'Đang dùng dữ liệu local (data.json)'}
+                ? 'Đang tự vận hành realtime qua Supabase + Storage'
+                : 'Đang dùng chế độ local (chưa chạy SQL Supabase)'}
             </div>
             <p className="mt-0.5 opacity-90">
               {data.source === 'supabase'
-                ? 'Mọi thay đổi điểm, nhiệm vụ & duyệt check-in được lưu realtime cho toàn bộ nhân sự.'
-                : 'Chạy file supabase/bonding-game-setup.sql trên Supabase SQL Editor để đồng bộ đa thiết bị.'}
+                ? 'Các đội tự tải ảnh ban ngày — tối Gala bạn chỉ cần so sánh ảnh mẫu vs ảnh đội và bấm chấm!'
+                : 'Chạy file supabase/bonding-game-setup.sql trên Supabase để lưu ảnh & bài nộp từ mọi điện thoại.'}
             </p>
           </div>
         </div>
@@ -123,54 +157,177 @@ export function AdminDrawer({
           </div>
         )}
 
-        {/* Pending Check-ins */}
-        <div className="bg-white rounded-2xl border border-[#E6E0D5] p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-[#1E3329]">
-              Check-in chờ duyệt ({pendingCheckins.length})
+        {/* Gala Photo Grading Console */}
+        <div className="bg-white rounded-2xl border border-[#E6E0D5] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-[#1E3329]">
+              Duyệt ảnh các đội ({pendingCount} chờ chấm)
             </h3>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setStatusFilter('pending')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                  statusFilter === 'pending'
+                    ? 'bg-[#2D4F3E] text-white'
+                    : 'bg-[#F3EFE6] text-[#5A6A62]'
+                }`}
+              >
+                Chờ chấm ({pendingCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('all')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                  statusFilter === 'all'
+                    ? 'bg-[#2D4F3E] text-white'
+                    : 'bg-[#F3EFE6] text-[#5A6A62]'
+                }`}
+              >
+                Tất cả ({data.checkins.length})
+              </button>
+            </div>
           </div>
 
-          {pendingCheckins.length === 0 ? (
-            <p className="text-xs text-[#6E7D75]">Chưa có yêu cầu check-in mới nào.</p>
+          {/* Spot filter pills */}
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button
+              type="button"
+              onClick={() => setSpotFilter('all')}
+              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                spotFilter === 'all'
+                  ? 'bg-[#D98E3A] text-white'
+                  : 'bg-[#FAF8F4] border border-[#E5DDD0] text-[#5E6E66]'
+              }`}
+            >
+              Tất cả 9 ô
+            </button>
+            {data.photoGrid.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSpotFilter(s.id)}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                  spotFilter === s.id
+                    ? 'bg-[#D98E3A] text-white'
+                    : 'bg-[#FAF8F4] border border-[#E5DDD0] text-[#5E6E66]'
+                }`}
+              >
+                Ô #{s.id}
+              </button>
+            ))}
+          </div>
+
+          {filteredCheckins.length === 0 ? (
+            <p className="text-xs text-[#6E7D75] py-4 text-center">
+              Không có bài nộp nào trong bộ lọc này.
+            </p>
           ) : (
-            <div className="space-y-2.5">
-              {pendingCheckins.map((item) => {
+            <div className="space-y-3">
+              {filteredCheckins.map((item) => {
                 const team = data.teams.find((t) => t.id === item.teamId);
                 const spot = data.photoGrid.find((s) => s.id === item.spotId);
+                const isBusy = busyId === item.id;
+
                 return (
                   <div
                     key={item.id}
-                    className="rounded-xl bg-[#FAF8F4] border border-[#EAE3D7] p-3 text-xs space-y-2"
+                    className="rounded-2xl bg-[#FAF8F4] border border-[#EAE3D7] p-3 text-xs space-y-2.5"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#1E3329]">{team?.name || item.teamId}</span>
-                      <span className="font-bold text-[#B46934]">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-extrabold text-[#1E3329]">
+                          {team?.name || item.teamId}
+                        </div>
+                        <div className="text-[11px] text-[#5E6E66]">
+                          Nộp bởi <strong>{item.submittedByName}</strong>
+                          {item.note && <> · “{item.note}”</>}
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-extrabold text-[#B46934]">
                         Ô #{item.spotId} (+{spot?.points || 100}đ)
                       </span>
                     </div>
-                    <div className="text-[#5E6E66]">
-                      Người gửi: <strong>{item.submittedByName}</strong>
-                      {item.note && <> · “{item.note}”</>}
+
+                    {spot && (
+                      <div className="text-[11px] font-semibold text-[#2D4F3E] bg-[#EAF2EE] rounded-lg px-2.5 py-1">
+                        Đáp án: {spot.secretLocation}
+                      </div>
+                    )}
+
+                    {/* Side-by-side comparison: Target vs Submitted */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <div className="text-[10px] font-semibold text-[#6E7D75]">Ảnh mẫu Ô #{item.spotId}</div>
+                        {spot && (
+                          <img
+                            src={spot.imageUrl}
+                            alt="Ảnh mẫu"
+                            onClick={() => setZoomPhotoUrl(spot.imageUrl)}
+                            className="w-full aspect-square object-cover rounded-xl border border-[#E2DBD0] cursor-zoom-in"
+                          />
+                        )}
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-[10px] font-semibold text-[#6E7D75]">Ảnh đội nộp (bấm phóng to)</div>
+                        {item.photoUrl ? (
+                          <img
+                            src={item.photoUrl}
+                            alt="Ảnh đội nộp"
+                            onClick={() => setZoomPhotoUrl(item.photoUrl)}
+                            className="w-full aspect-square object-cover rounded-xl border border-[#D98E3A] cursor-zoom-in"
+                          />
+                        ) : (
+                          <div className="w-full aspect-square rounded-xl border border-dashed border-[#D6CEC0] flex items-center justify-center text-[10px] text-[#8E9B94]">
+                            Không có ảnh
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => onApproveCheckin(item, true)}
-                        className="rounded-lg bg-[#2D4F3E] text-white py-1.5 font-semibold flex items-center justify-center gap-1 cursor-pointer"
+
+                    {item.status === 'pending' ? (
+                      <div className="grid grid-cols-3 gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleGrade(item, true, 0)}
+                          className="rounded-xl bg-[#2D4F3E] hover:bg-[#223D2F] text-white py-2 font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          Đúng
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleGrade(item, true, 50)}
+                          className="rounded-xl bg-[#D98E3A] hover:bg-[#C27B2B] text-white py-2 font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          Đẹp +50đ
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleGrade(item, false, 0)}
+                          className="rounded-xl bg-[#F5E8E4] hover:bg-[#EDD6CE] text-[#9E3B1E] py-2 font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Sai
+                        </button>
+                      </div>
+                    ) : (
+                      <div
+                        className={`rounded-xl px-3 py-1.5 text-center font-bold ${
+                          item.status === 'approved'
+                            ? 'bg-[#EAF2EE] text-[#2D4F3E]'
+                            : 'bg-[#FDF2EE] text-[#9E3B1E]'
+                        }`}
                       >
-                        <Check className="w-3.5 h-3.5" />
-                        Duyệt & Cộng điểm
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onApproveCheckin(item, false)}
-                        className="rounded-lg bg-[#F5E8E4] text-[#9E3B1E] py-1.5 font-semibold flex items-center justify-center gap-1 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        Từ chối
-                      </button>
-                    </div>
+                        {item.status === 'approved'
+                          ? `✓ Đã chấm ĐÚNG${item.bonusPoints > 0 ? ` (+${item.bonusPoints}đ thưởng)` : ''}`
+                          : '✕ Đã đánh dấu chưa đạt'}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -180,7 +337,7 @@ export function AdminDrawer({
 
         {/* Zalo Group Link */}
         <div className="bg-white rounded-2xl border border-[#E6E0D5] p-4 space-y-2.5">
-          <h3 className="text-sm font-bold text-[#1E3329]">Link Nhóm Zalo Nộp Ảnh</h3>
+          <h3 className="text-sm font-bold text-[#1E3329]">Link Nhóm Zalo (Dự phòng)</h3>
           <input
             type="url"
             value={zaloInput}
@@ -222,6 +379,27 @@ export function AdminDrawer({
           )}
         </div>
       </div>
+
+      {/* Fullscreen Lightbox for projecting on Gala screen */}
+      {zoomPhotoUrl && (
+        <div
+          className="fixed inset-0 z-60 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setZoomPhotoUrl(null)}
+        >
+          <img
+            src={zoomPhotoUrl}
+            alt="Phóng to ảnh Gala"
+            className="max-w-full max-h-[90dvh] rounded-2xl object-contain shadow-2xl"
+          />
+          <button
+            type="button"
+            onClick={() => setZoomPhotoUrl(null)}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -149,17 +149,22 @@ create policy "Admins manage grill prompts"
   using (public.is_bonding_admin())
   with check (public.is_bonding_admin());
 
--- 6. Bảng Nhật ký Check-in
+-- 6. Bảng Nhật ký Nộp ảnh & Chấm điểm Gala
 create table if not exists public.bonding_checkins (
   id uuid primary key default gen_random_uuid(),
   spot_id integer references public.bonding_photo_spots (id) on delete cascade,
   team_id text not null references public.bonding_teams (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
   submitted_by_name text not null default '',
+  photo_url text not null default '',
   note text not null default '',
+  bonus_points integer not null default 0,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   created_at timestamptz not null default now()
 );
+
+alter table public.bonding_checkins add column if not exists photo_url text not null default '';
+alter table public.bonding_checkins add column if not exists bonus_points integer not null default 0;
 
 create index if not exists idx_bonding_checkins_team on public.bonding_checkins (team_id, created_at desc);
 
@@ -180,6 +185,42 @@ create policy "Admins manage bonding checkins"
   on public.bonding_checkins for all
   using (public.is_bonding_admin())
   with check (public.is_bonding_admin());
+
+-- 6b. Supabase Storage Bucket cho ảnh nhân sự tự tải lên (tự động nén ~150KB/ảnh)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'bonding-photos',
+  'bonding-photos',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update set
+  public = true,
+  file_size_limit = 5242880;
+
+drop policy if exists "Staff upload bonding photos" on storage.objects;
+create policy "Staff upload bonding photos"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'bonding-photos'
+    and (public.is_staff() or public.is_bonding_admin())
+  );
+
+drop policy if exists "Public view bonding photos" on storage.objects;
+create policy "Public view bonding photos"
+  on storage.objects for select
+  using (bucket_id = 'bonding-photos');
+
+drop policy if exists "Admin delete bonding photos" on storage.objects;
+create policy "Admin delete bonding photos"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'bonding-photos'
+    and public.is_bonding_admin()
+  );
 
 -- 7. Cấp quyền cho role authenticated
 grant select, insert, update, delete on table public.bonding_event_config to authenticated;

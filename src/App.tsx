@@ -37,8 +37,8 @@ const RULES = [
   },
   {
     icon: '📸',
-    title: 'Săn 9 ô ảnh vị trí',
-    desc: 'Chụp đúng góc mẫu, bấm Báo hoàn thành & gửi ảnh lên nhóm Zalo.',
+    title: 'Tự chụp & tải ảnh lên web',
+    desc: 'Chọn ô ảnh, giải mã tọa độ và tải thẳng ảnh đội lên — web tự nén siêu nhẹ.',
   },
   {
     icon: '🔐',
@@ -221,10 +221,11 @@ export default function App() {
         <PhotoGridSection
           spots={gameData.photoGrid}
           teams={gameData.teams}
-          zaloGroupUrl={gameData.event.zaloGroupUrl}
+          checkins={gameData.checkins}
+          dataSource={gameData.source}
           user={user}
-          onSubmitCheckin={async (spotId, teamId, note) => {
-            const next = await submitSpotCheckin(gameData, user, spotId, teamId, note);
+          onSubmitCheckin={async (spotId, teamId, photoUrl, note) => {
+            const next = await submitSpotCheckin(gameData, user, spotId, teamId, photoUrl, note);
             setGameData(next);
           }}
           onAdminChangeStatus={async (spotId: number, status: PhotoSpotStatus) => {
@@ -325,8 +326,8 @@ export default function App() {
         open={adminOpen}
         onClose={() => setAdminOpen(false)}
         data={gameData}
-        onApproveCheckin={async (checkin: CheckinItem, approve: boolean) => {
-          const next = await approveCheckin(gameData, checkin, approve);
+        onApproveCheckin={async (checkin: CheckinItem, approve: boolean, bonusPoints = 0) => {
+          const next = await approveCheckin(gameData, checkin, approve, bonusPoints);
           setGameData(next);
         }}
         onUpdateZaloUrl={async (url: string) => {

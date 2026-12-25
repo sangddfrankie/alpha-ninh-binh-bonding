@@ -1,29 +1,38 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import {
   Camera,
   CheckCircle2,
+  Clock,
   Compass,
-  ExternalLink,
   HelpCircle,
+  ImagePlus,
   Lock,
-  Send,
   ShieldCheck,
   Sparkles,
   Star,
+  Upload,
   X,
 } from 'lucide-react';
-import type { PhotoSpot, PhotoSpotStatus, StaffProfile, Team } from '../types/game';
+import { uploadTeamSpotPhoto } from '../lib/imageUpload';
+import type { CheckinItem, PhotoSpot, PhotoSpotStatus, StaffProfile, Team } from '../types/game';
 
 interface PhotoGridSectionProps {
   spots: PhotoSpot[];
   teams: Team[];
-  zaloGroupUrl: string;
+  checkins: CheckinItem[];
+  dataSource: 'supabase' | 'local';
   user: StaffProfile;
-  onSubmitCheckin: (spotId: number, teamId: string, note: string) => Promise<void>;
+  onSubmitCheckin: (
+    spotId: number,
+    teamId: string,
+    photoUrl: string,
+    note: string
+  ) => Promise<void>;
   onAdminChangeStatus: (spotId: number, status: PhotoSpotStatus) => Promise<void>;
 }
 
 const DECODED_STORAGE_KEY = 'alpha_bonding_decoded_spots_v1';
+const SAVED_TEAM_KEY = 'alpha_bonding_selected_team_v1';
 
 const STATUS_META: Record<PhotoSpotStatus, { label: string; badgeClass: string }> = {
   locked: { label: 'Chưa mở', badgeClass: 'bg-black/60 text-white/90' },
@@ -40,10 +49,21 @@ function loadDecodedIds(): number[] {
   }
 }
 
+function loadDefaultTeam(teams: Team[]): string {
+  try {
+    const saved = localStorage.getItem(SAVED_TEAM_KEY);
+    if (saved && teams.some((t) => t.id === saved)) return saved;
+  } catch {
+    // ignore
+  }
+  return teams[0]?.id || 'team-1';
+}
+
 export function PhotoGridSection({
   spots,
   teams,
-  zaloGroupUrl,
+  checkins,
+  dataSource,
   user,
   onSubmitCheckin,
   onAdminChangeStatus,
@@ -52,14 +72,50 @@ export function PhotoGridSection({
   const [decodedIds, setDecodedIds] = useState<number[]>(() => loadDecodedIds());
   const [wrongOptionIdx, setWrongOptionIdx] = useState<number | null>(null);
 
-  const [teamId, setTeamId] = useState<string>(teams[0]?.id || 'team-1');
+  const [teamId, setTeamId] = useState<string>(() => loadDefaultTeam(teams));
   const [note, setNote] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const selectedSpot = spots.find((s) => s.id === selectedSpotId) || null;
   const openCount = spots.filter((s) => s.status !== 'locked').length;
   const isSelectedDecoded = selectedSpot ? decodedIds.includes(selectedSpot.id) : false;
+
+  const spotSubmissions = selectedSpot
+    ? checkins.filter((c) => c.spotId === selectedSpot.id)
+    : [];
+
+  function handleSelectTeam(nextTeamId: string) {
+    setTeamId(nextTeamId);
+    try {
+      localStorage.setItem(SAVED_TEAM_KEY, nextTeamId);
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'err', text: 'Vui lòng chọn tệp ảnh (JPG, PNG, WEBP).' });
+      return;
+    }
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setFeedback(null);
+  }
+
+  function clearSelectedPhoto() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
 
   function handleAnswerDecoder(spot: PhotoSpot, optionIdx: number) {
     if (!spot.decoderGame) return;
@@ -79,16 +135,33 @@ export function PhotoGridSection({
     }
   }
 
-  async function handleCheckin() {
+  async function handleUploadAndSubmit() {
     if (!selectedSpot) return;
+    if (!selectedFile) {
+      setFeedback({ type: 'err', text: 'Hãy chọn hoặc chụp 1 bức ảnh của đội trước khi nộp nhé!' });
+      return;
+    }
     setSubmitting(true);
-    setFeedback('');
+    setFeedback(null);
     try {
-      await onSubmitCheckin(selectedSpot.id, teamId, note);
+      const uploadedUrl = await uploadTeamSpotPhoto(
+        selectedFile,
+        teamId,
+        selectedSpot.id,
+        dataSource === 'supabase'
+      );
+      await onSubmitCheckin(selectedSpot.id, teamId, uploadedUrl, note);
+      clearSelectedPhoto();
       setNote('');
-      setFeedback('Đã gửi check-in! Nhớ gửi ảnh thật vào nhóm Zalo để BTC cộng điểm nhé.');
+      setFeedback({
+        type: 'ok',
+        text: 'Đã tải ảnh lên thành công! Bài nộp đã được lưu để Admin chấm trực tiếp vào tối Gala 26/12.',
+      });
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Có lỗi khi gửi check-in.');
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Có lỗi khi tải ảnh lên.',
+      });
     } finally {
       setSubmitting(false);
     }
@@ -99,7 +172,7 @@ export function PhotoGridSection({
       <div className="flex items-end justify-between mb-3">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#B46934]">
-            Mystery Photo Hunt
+            Tự vận hành · Nộp ảnh trực tiếp
           </span>
           <h2 className="text-lg sm:text-xl font-extrabold text-[#1E3329] flex items-center gap-2">
             <Camera className="w-5 h-5 text-[#2D4F3E]" />
@@ -112,9 +185,9 @@ export function PhotoGridSection({
       </div>
 
       <p className="text-xs text-[#5E6E66] mb-3.5 leading-relaxed">
-        Quan sát ảnh thực tế và <strong>tự khám phá đúng tọa độ</strong> trên hành trình để chụp ảnh đội!
-        Mỗi ô có thêm <strong>Mini-game Giải Mã</strong> giúp bạn tìm manh mối.{' '}
-        <span className="font-semibold text-[#9C611F]">★ Ô số 8 là ô đặc biệt giữ nguyên cấu trúc BTC.</span>
+        Quan sát ảnh thực tế, <strong>giải mã tọa độ</strong> và <strong>tự tải ảnh đội lên ngay trên web</strong>.
+        Mọi bài nộp sẽ được lưu tự động để Admin chấm & chiếu trực tiếp vào <strong>tối Gala 26/12</strong>!{' '}
+        <span className="font-semibold text-[#9C611F]">★ Ô số 8 là ô đặc biệt.</span>
       </p>
 
       {/* 3x3 Balanced Grid */}
@@ -124,6 +197,9 @@ export function PhotoGridSection({
           const isLocked = spot.status === 'locked';
           const isDecoded = decodedIds.includes(spot.id);
           const meta = STATUS_META[spot.status];
+          const submittedCount = new Set(
+            checkins.filter((c) => c.spotId === spot.id && c.status !== 'rejected').map((c) => c.teamId)
+          ).size;
 
           return (
             <button
@@ -132,7 +208,8 @@ export function PhotoGridSection({
               onClick={() => {
                 setSelectedSpotId(spot.id);
                 setWrongOptionIdx(null);
-                setFeedback('');
+                setFeedback(null);
+                clearSelectedPhoto();
               }}
               className={`group relative aspect-square rounded-2xl overflow-hidden text-left shadow-sm transition active:scale-[0.97] cursor-pointer ${
                 isSpecial8
@@ -171,7 +248,7 @@ export function PhotoGridSection({
                 </span>
               </div>
 
-              {/* Bottom caption — NEVER leaks real location name to players */}
+              {/* Bottom caption */}
               <div className="absolute bottom-1.5 left-1.5 right-1.5">
                 <div className="text-[11px] sm:text-xs font-bold text-white leading-tight line-clamp-2">
                   {user.role === 'admin'
@@ -182,9 +259,9 @@ export function PhotoGridSection({
                         ? 'Đã giải mã ✓'
                         : `Tọa độ #0${spot.id}`}
                 </div>
-                {spot.completedByTeams.length > 0 && (
-                  <div className="text-[9px] text-[#F4DFB6] font-medium mt-0.5">
-                    {spot.completedByTeams.length} đội đã xong
+                {submittedCount > 0 && (
+                  <div className="text-[9px] text-[#F4DFB6] font-semibold mt-0.5">
+                    {submittedCount} đội đã nộp ảnh
                   </div>
                 )}
               </div>
@@ -204,7 +281,7 @@ export function PhotoGridSection({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Large real photo preview */}
-            <div className="relative aspect-square sm:aspect-[4/3] bg-[#1E3329] shrink-0">
+            <div className="relative aspect-[4/3] bg-[#1E3329] shrink-0">
               <img
                 src={selectedSpot.imageUrl}
                 alt={`Tọa độ bí ẩn #${selectedSpot.id}`}
@@ -251,7 +328,7 @@ export function PhotoGridSection({
                 </div>
               )}
 
-              {/* Photo Challenge Requirement (pose/composition only, no location spoiler) */}
+              {/* Photo Challenge Requirement */}
               <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D7] p-3.5 text-sm text-[#2A3C34]">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#B46934] mb-1">
                   Thử thách khung hình
@@ -259,7 +336,7 @@ export function PhotoGridSection({
                 {selectedSpot.status === 'locked' && user.role !== 'admin' ? (
                   <p className="text-xs text-[#6E7D75] flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" />
-                    Tọa độ này sẽ được BTC mở khóa ở chặng tiếp theo!
+                    Tọa độ này sẽ được mở khóa ở chặng tiếp theo!
                   </p>
                 ) : (
                   <p className="leading-relaxed text-xs sm:text-sm">{selectedSpot.hint}</p>
@@ -318,22 +395,152 @@ export function PhotoGridSection({
                 </div>
               )}
 
-              {/* Completed teams */}
-              {selectedSpot.completedByTeams.length > 0 && (
-                <div>
-                  <div className="text-[11px] font-semibold text-[#5E6E66] mb-1.5">
-                    Các đội đã tìm ra & hoàn thành:
+              {/* Direct Photo Upload Form */}
+              {selectedSpot.status !== 'locked' && (
+                <div className="space-y-3 pt-2 border-t border-[#EFEAE0]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#1E3329]">
+                      Tải ảnh đội nộp bài (tự nén nhanh)
+                    </span>
+                    <span className="text-[10px] text-[#6E7D75]">Chấm tại Gala 26/12</span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedSpot.completedByTeams.map((tid) => {
-                      const t = teams.find((x) => x.id === tid);
+
+                  <select
+                    value={teamId}
+                    onChange={(e) => handleSelectTeam(e.target.value)}
+                    className="w-full rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2.5 text-xs font-semibold text-[#1F2D27]"
+                  >
+                    {teams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+
+                  {previewUrl ? (
+                    <div className="relative rounded-2xl overflow-hidden border border-[#DDD6C9] bg-black/5">
+                      <img
+                        src={previewUrl}
+                        alt="Ảnh chuẩn bị nộp"
+                        className="w-full max-h-56 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={clearSelectedPhoto}
+                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer"
+                        title="Chọn lại ảnh khác"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full rounded-2xl border-2 border-dashed border-[#D6CEC0] bg-[#FAF8F4] hover:border-[#2D4F3E] hover:bg-[#F3F0E8] py-5 px-4 flex flex-col items-center justify-center gap-1.5 text-center transition cursor-pointer"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-[#EAF2EE] text-[#2D4F3E] flex items-center justify-center">
+                        <ImagePlus className="w-5 h-5" />
+                      </div>
+                      <span className="text-xs font-bold text-[#1E3329]">
+                        Chạm để chọn ảnh hoặc chụp ngay
+                      </span>
+                      <span className="text-[11px] text-[#6E7D75]">
+                        Ảnh tự động nén nhẹ ~150KB để gửi siêu nhanh qua 4G
+                      </span>
+                    </button>
+                  )}
+
+                  <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Caption vui cho bức ảnh (tùy chọn)..."
+                    className="w-full rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2 text-xs text-[#1F2D27]"
+                  />
+
+                  {feedback && (
+                    <div
+                      className={`text-xs rounded-xl px-3 py-2.5 font-medium ${
+                        feedback.type === 'ok'
+                          ? 'bg-[#EAF2EE] text-[#1E4735]'
+                          : 'bg-[#FDF2EE] text-[#9E3B1E]'
+                      }`}
+                    >
+                      {feedback.text}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={submitting || !selectedFile}
+                    onClick={handleUploadAndSubmit}
+                    className="w-full rounded-2xl bg-[#2D4F3E] hover:bg-[#223D2F] disabled:opacity-50 text-white font-semibold text-xs sm:text-sm py-3 px-4 flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+                  >
+                    <Upload className="w-4 h-4" />
+                    {submitting ? 'Đang nén & tải ảnh lên...' : 'Nộp ảnh cho đội'}
+                  </button>
+                </div>
+              )}
+
+              {/* Submissions list for this spot */}
+              {spotSubmissions.length > 0 && (
+                <div className="pt-2 border-t border-[#EFEAE0] space-y-2">
+                  <div className="text-[11px] font-bold text-[#5E6E66]">
+                    Bài đã nộp tại ô #{selectedSpot.id} ({spotSubmissions.length}):
+                  </div>
+                  <div className="space-y-2">
+                    {spotSubmissions.map((sub) => {
+                      const t = teams.find((x) => x.id === sub.teamId);
                       return (
-                        <span
-                          key={tid}
-                          className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EAF2EE] text-[#2D4F3E]"
+                        <div
+                          key={sub.id}
+                          className="rounded-xl bg-[#FAF8F4] border border-[#EAE3D7] p-2.5 flex items-center gap-2.5"
                         >
-                          ✓ {t ? t.name : tid}
-                        </span>
+                          {sub.photoUrl && (
+                            <img
+                              src={sub.photoUrl}
+                              alt="Ảnh đội nộp"
+                              className="w-12 h-12 rounded-lg object-cover shrink-0 border border-[#E2DBD0]"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-bold text-[#1E3329] truncate">
+                              {t?.name || sub.teamId}
+                            </div>
+                            <div className="text-[10px] text-[#6B7A72] truncate">
+                              {sub.submittedByName}
+                              {sub.note ? ` · “${sub.note}”` : ''}
+                            </div>
+                          </div>
+                          <span
+                            className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5 ${
+                              sub.status === 'approved'
+                                ? 'bg-[#EAF2EE] text-[#2D4F3E]'
+                                : sub.status === 'rejected'
+                                  ? 'bg-[#FDF2EE] text-[#9E3B1E]'
+                                  : 'bg-[#FDF3E3] text-[#9C611F]'
+                            }`}
+                          >
+                            {sub.status === 'approved' ? (
+                              <>✓ Đúng{sub.bonusPoints > 0 ? ` +${sub.bonusPoints}` : ''}</>
+                            ) : sub.status === 'rejected' ? (
+                              '✕ Chưa đạt'
+                            ) : (
+                              <>
+                                <Clock className="w-2.5 h-2.5" /> Chờ Gala
+                              </>
+                            )}
+                          </span>
+                        </div>
                       );
                     })}
                   </div>
@@ -361,60 +568,6 @@ export function PhotoGridSection({
                         {STATUS_META[st].label}
                       </button>
                     ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Staff check-in form + Zalo submit */}
-              {selectedSpot.status !== 'locked' && (
-                <div className="space-y-2.5 pt-1 border-t border-[#EFEAE0]">
-                  <div className="text-xs font-bold text-[#1E3329]">Gửi check-in cho đội</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <select
-                      value={teamId}
-                      onChange={(e) => setTeamId(e.target.value)}
-                      className="rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2 text-xs font-medium text-[#1F2D27]"
-                    >
-                      {teams.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="text"
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      placeholder="Ghi chú ngắn (tùy chọn)..."
-                      className="rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2 text-xs text-[#1F2D27]"
-                    />
-                  </div>
-
-                  {feedback && (
-                    <div className="text-xs text-[#2D4F3E] bg-[#EAF2EE] rounded-xl px-3 py-2">
-                      {feedback}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={submitting}
-                      onClick={handleCheckin}
-                      className="rounded-xl bg-[#2D4F3E] hover:bg-[#233E30] disabled:opacity-60 text-white font-semibold text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 transition cursor-pointer"
-                    >
-                      <Send className="w-3.5 h-3.5" />
-                      {submitting ? 'Đang gửi...' : 'Báo hoàn thành'}
-                    </button>
-                    <a
-                      href={zaloGroupUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-xl bg-[#D98E3A] hover:bg-[#C67E2D] text-white font-semibold text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 transition"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      Nộp ảnh qua Zalo
-                    </a>
                   </div>
                 </div>
               )}

@@ -89,7 +89,9 @@ export interface CheckinItem {
   teamId: string;
   userId: string;
   submittedByName: string;
+  photoUrl: string;
   note: string;
+  bonusPoints: number;
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
 }

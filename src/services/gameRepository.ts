@@ -159,7 +159,9 @@ export async function loadGameData(isDemoSession: boolean): Promise<GameData> {
             teamId: String(row.team_id),
             userId: String(row.user_id),
             submittedByName: String(row.submitted_by_name || ''),
+            photoUrl: String(row.photo_url || ''),
             note: String(row.note || ''),
+            bonusPoints: Number(row.bonus_points || 0),
             status: (row.status as CheckinItem['status']) || 'pending',
             createdAt: String(row.created_at),
           }))
@@ -271,6 +273,7 @@ export async function submitSpotCheckin(
   user: StaffProfile,
   spotId: number,
   teamId: string,
+  photoUrl: string,
   note: string
 ): Promise<GameData> {
   const newCheckin: CheckinItem = {
@@ -279,7 +282,9 @@ export async function submitSpotCheckin(
     teamId,
     userId: user.id,
     submittedByName: user.fullName,
+    photoUrl,
     note: note.trim(),
+    bonusPoints: 0,
     status: 'pending',
     createdAt: new Date().toISOString(),
   };
@@ -292,13 +297,15 @@ export async function submitSpotCheckin(
         team_id: teamId,
         user_id: user.id,
         submitted_by_name: user.fullName,
+        photo_url: photoUrl,
         note: note.trim(),
+        bonus_points: 0,
         status: 'pending',
       })
       .select()
       .single();
 
-    if (error) throw new Error(`Không thể gửi check-in: ${error.message}`);
+    if (error) throw new Error(`Không thể gửi bài nộp: ${error.message}`);
     if (data) {
       newCheckin.id = String(data.id);
       newCheckin.createdAt = String(data.created_at);
@@ -316,16 +323,23 @@ export async function submitSpotCheckin(
 export async function approveCheckin(
   currentData: GameData,
   checkin: CheckinItem,
-  approve: boolean
+  approve: boolean,
+  bonusPoints = 0
 ): Promise<GameData> {
   const newStatus = approve ? 'approved' : 'rejected';
   const spot = currentData.photoGrid.find((s) => s.id === checkin.spotId);
-  const pointsToAdd = approve && spot ? spot.points : 0;
+  const pointsToAdd = approve && spot ? spot.points + bonusPoints : 0;
 
   let next = {
     ...currentData,
     checkins: currentData.checkins.map((c) =>
-      c.id === checkin.id ? { ...c, status: newStatus as CheckinItem['status'] } : c
+      c.id === checkin.id
+        ? {
+            ...c,
+            status: newStatus as CheckinItem['status'],
+            bonusPoints: approve ? bonusPoints : 0,
+          }
+        : c
     ),
   };
 
@@ -348,9 +362,9 @@ export async function approveCheckin(
   if (currentData.source === 'supabase' && supabase) {
     const { error: chkErr } = await supabase
       .from('bonding_checkins')
-      .update({ status: newStatus })
+      .update({ status: newStatus, bonus_points: approve ? bonusPoints : 0 })
       .eq('id', checkin.id);
-    if (chkErr) throw new Error(`Không thể duyệt check-in: ${chkErr.message}`);
+    if (chkErr) throw new Error(`Không thể chấm bài: ${chkErr.message}`);
 
     if (approve && spot) {
       const updatedSpot = next.photoGrid.find((s) => s.id === spot.id);
