@@ -97,7 +97,7 @@ export function AdminDrawer({
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#9C611F] flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Admin BTC · sangddfrankie@gmail.com
+              Admin BTC · sangdd.frankie@gmail.com
             </div>
             <h2 className="text-lg font-extrabold text-[#1E3329]">Chấm Đáp Án Đêm Gala</h2>
           </div>

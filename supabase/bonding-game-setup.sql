@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ALPHA EDUCATION — NINH BÌNH BONDING 2026
 -- Dùng chung tài khoản nhân sự Supabase Alpha Academy (`public.profiles`, `public.is_staff()`),
--- nhưng KHÓA RIÊNG quyền Admin Bonding chỉ cho duy nhất: sangddfrankie@gmail.com
+-- nhưng KHÓA RIÊNG quyền Admin Bonding chỉ cho duy nhất: sangdd.frankie@gmail.com
 --
 -- Cách chạy:
 --   1. Mở Supabase Dashboard (rrszakviamgduqkxhckd) -> SQL Editor -> New query
@@ -17,7 +17,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'sangddfrankie@gmail.com';
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'sangdd.frankie@gmail.com';
 $$;
 
 -- 1. Bảng Cấu hình sự kiện

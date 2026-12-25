@@ -31,7 +31,7 @@ export interface PhotoSpot {
   /** Hiển thị cho người chơi (không lộ tên địa điểm) */
   title: string;
   subtitle: string;
-  /** Chỉ Admin (sangddfrankie@gmail.com) mới nhìn thấy đáp án địa điểm thật */
+  /** Chỉ Admin (sangdd.frankie@gmail.com) mới nhìn thấy đáp án địa điểm thật */
   secretLocation: string;
   imageUrl: string;
   points: number;

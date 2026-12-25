@@ -4,7 +4,7 @@ Web app **Mobile-First** cho chương trình Bonding Ninh Bình (25–27/12/2026
 
 ## Tính năng chính
 - **Phân quyền đồng bộ Alpha Academy Supabase:**
-  - Admin BTC (`sangddfrankie@gmail.com`): chấm ảnh tại Gala, cộng/trừ điểm đội, đổi trạng thái 9 ô, xuất `data.json`.
+  - Admin BTC (`sangdd.frankie@gmail.com`): chấm ảnh tại Gala, cộng/trừ điểm đội, đổi trạng thái 9 ô, xuất `data.json`.
   - `admin` / `manager` / `teacher` (Nhân sự): giải mã 9 tọa độ, nộp ảnh đội, xem bảng xếp hạng.
   - `parent` hoặc tài khoản chưa cấp quyền: không được truy cập.
 - **Lưới 3x3 Photo Scavenger Hunt:** ảnh được nén trên máy rồi tải thẳng lên Supabase Storage.

@@ -6,12 +6,12 @@ const DEMO_SESSION_KEY = 'alpha_bonding_demo_staff_v1';
 /**
  * Tài khoản Admin duy nhất có toàn quyền xem đáp án địa điểm, nhiệm vụ ẩn & quản trị game Bonding.
  */
-export const BONDING_ADMIN_EMAIL = 'sangddfrankie@gmail.com';
+export const BONDING_ADMIN_EMAIL = 'sangdd.frankie@gmail.com';
 
 /**
  * Phân quyền đồng bộ từ Supabase Alpha Academy (`public.profiles.role`),
- * nhưng chỉ duy nhất `sangddfrankie@gmail.com` có quyền `admin` trong game Bonding.
- * - `sangddfrankie@gmail.com` -> 'admin' (Toàn quyền BTC)
+ * nhưng chỉ duy nhất `sangdd.frankie@gmail.com` có quyền `admin` trong game Bonding.
+ * - `sangdd.frankie@gmail.com` -> 'admin' (Toàn quyền BTC)
  * - Các tài khoản staff khác (`admin` | `manager` | `teacher` trên Alpha Academy) -> 'teacher' (Nhân sự chơi game)
  * - `parent` hoặc chưa cấp quyền -> null (Từ chối truy cập)
  */
