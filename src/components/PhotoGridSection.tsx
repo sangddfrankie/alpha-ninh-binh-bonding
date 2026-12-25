@@ -2,9 +2,12 @@ import { useState } from 'react';
 import {
   Camera,
   CheckCircle2,
+  Compass,
   ExternalLink,
+  HelpCircle,
   Lock,
   Send,
+  ShieldCheck,
   Sparkles,
   Star,
   X,
@@ -20,11 +23,22 @@ interface PhotoGridSectionProps {
   onAdminChangeStatus: (spotId: number, status: PhotoSpotStatus) => Promise<void>;
 }
 
+const DECODED_STORAGE_KEY = 'alpha_bonding_decoded_spots_v1';
+
 const STATUS_META: Record<PhotoSpotStatus, { label: string; badgeClass: string }> = {
   locked: { label: 'Chưa mở', badgeClass: 'bg-black/60 text-white/90' },
   open: { label: 'Đang mở', badgeClass: 'bg-[#2D4F3E]/90 text-white' },
   completed: { label: 'Hoàn thành', badgeClass: 'bg-[#C88A3B] text-white' },
 };
+
+function loadDecodedIds(): number[] {
+  try {
+    const raw = localStorage.getItem(DECODED_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as number[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 export function PhotoGridSection({
   spots,
@@ -35,6 +49,9 @@ export function PhotoGridSection({
   onAdminChangeStatus,
 }: PhotoGridSectionProps) {
   const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null);
+  const [decodedIds, setDecodedIds] = useState<number[]>(() => loadDecodedIds());
+  const [wrongOptionIdx, setWrongOptionIdx] = useState<number | null>(null);
+
   const [teamId, setTeamId] = useState<string>(teams[0]?.id || 'team-1');
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -42,6 +59,25 @@ export function PhotoGridSection({
 
   const selectedSpot = spots.find((s) => s.id === selectedSpotId) || null;
   const openCount = spots.filter((s) => s.status !== 'locked').length;
+  const isSelectedDecoded = selectedSpot ? decodedIds.includes(selectedSpot.id) : false;
+
+  function handleAnswerDecoder(spot: PhotoSpot, optionIdx: number) {
+    if (!spot.decoderGame) return;
+    if (optionIdx === spot.decoderGame.correctIndex) {
+      setWrongOptionIdx(null);
+      if (!decodedIds.includes(spot.id)) {
+        const next = [...decodedIds, spot.id];
+        setDecodedIds(next);
+        try {
+          localStorage.setItem(DECODED_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      setWrongOptionIdx(optionIdx);
+    }
+  }
 
   async function handleCheckin() {
     if (!selectedSpot) return;
@@ -63,11 +99,11 @@ export function PhotoGridSection({
       <div className="flex items-end justify-between mb-3">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#B46934]">
-            Photo Scavenger Hunt
+            Mystery Photo Hunt
           </span>
           <h2 className="text-lg sm:text-xl font-extrabold text-[#1E3329] flex items-center gap-2">
             <Camera className="w-5 h-5 text-[#2D4F3E]" />
-            Lưới 9 Ô Ảnh Vị Trí
+            Lưới 9 Ô Ảnh Bí Ẩn
           </h2>
         </div>
         <span className="text-xs font-semibold text-[#4E6459] bg-[#ECE7DC] px-2.5 py-1 rounded-full">
@@ -75,8 +111,9 @@ export function PhotoGridSection({
         </span>
       </div>
 
-      <p className="text-xs text-[#5E6E66] mb-3.5">
-        Nhấn từng ô để xem ảnh mẫu, gợi ý chụp và gửi check-in cho đội.{' '}
+      <p className="text-xs text-[#5E6E66] mb-3.5 leading-relaxed">
+        Quan sát ảnh thực tế và <strong>tự khám phá đúng tọa độ</strong> trên hành trình để chụp ảnh đội!
+        Mỗi ô có thêm <strong>Mini-game Giải Mã</strong> giúp bạn tìm manh mối.{' '}
         <span className="font-semibold text-[#9C611F]">★ Ô số 8 là ô đặc biệt giữ nguyên cấu trúc BTC.</span>
       </p>
 
@@ -85,6 +122,7 @@ export function PhotoGridSection({
         {spots.map((spot) => {
           const isSpecial8 = spot.id === 8 || spot.isSpecialSlot;
           const isLocked = spot.status === 'locked';
+          const isDecoded = decodedIds.includes(spot.id);
           const meta = STATUS_META[spot.status];
 
           return (
@@ -93,6 +131,7 @@ export function PhotoGridSection({
               type="button"
               onClick={() => {
                 setSelectedSpotId(spot.id);
+                setWrongOptionIdx(null);
                 setFeedback('');
               }}
               className={`group relative aspect-square rounded-2xl overflow-hidden text-left shadow-sm transition active:scale-[0.97] cursor-pointer ${
@@ -103,13 +142,13 @@ export function PhotoGridSection({
             >
               <img
                 src={spot.imageUrl}
-                alt={spot.title}
+                alt={`Tọa độ bí ẩn #${spot.id}`}
                 loading="lazy"
                 className={`w-full h-full object-cover transition duration-300 group-hover:scale-105 ${
-                  isLocked ? 'grayscale opacity-70' : ''
+                  isLocked ? 'grayscale opacity-70 blur-[1px]' : ''
                 }`}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
 
               {/* Top badges */}
               <div className="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1">
@@ -132,10 +171,16 @@ export function PhotoGridSection({
                 </span>
               </div>
 
-              {/* Bottom title */}
+              {/* Bottom caption — NEVER leaks real location name to players */}
               <div className="absolute bottom-1.5 left-1.5 right-1.5">
                 <div className="text-[11px] sm:text-xs font-bold text-white leading-tight line-clamp-2">
-                  {spot.title.replace(/^Ô\s*\d+\s*·\s*/i, '')}
+                  {user.role === 'admin'
+                    ? spot.secretLocation
+                    : isSpecial8
+                      ? 'Ô đặc biệt ★'
+                      : isDecoded
+                        ? 'Đã giải mã ✓'
+                        : `Tọa độ #0${spot.id}`}
                 </div>
                 {spot.completedByTeams.length > 0 && (
                   <div className="text-[9px] text-[#F4DFB6] font-medium mt-0.5">
@@ -158,12 +203,14 @@ export function PhotoGridSection({
             className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Large preview image */}
-            <div className="relative aspect-[4/3] bg-[#1E3329] shrink-0">
+            {/* Large real photo preview */}
+            <div className="relative aspect-square sm:aspect-[4/3] bg-[#1E3329] shrink-0">
               <img
                 src={selectedSpot.imageUrl}
-                alt={selectedSpot.title}
-                className="w-full h-full object-cover"
+                alt={`Tọa độ bí ẩn #${selectedSpot.id}`}
+                className={`w-full h-full object-cover ${
+                  selectedSpot.status === 'locked' && user.role !== 'admin' ? 'blur-sm opacity-75' : ''
+                }`}
               />
               <button
                 type="button"
@@ -173,7 +220,7 @@ export function PhotoGridSection({
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
+              <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
                 <span className="px-2.5 py-1 rounded-full bg-[#D98E3A] text-white text-xs font-bold shadow">
                   +{selectedSpot.points} điểm
                 </span>
@@ -190,30 +237,92 @@ export function PhotoGridSection({
             <div className="p-5 overflow-y-auto space-y-4">
               <div>
                 <h3 className="text-lg font-extrabold text-[#1E3329]">{selectedSpot.title}</h3>
-                {selectedSpot.subtitle && (
-                  <p className="text-xs text-[#6B7A72] mt-0.5">{selectedSpot.subtitle}</p>
-                )}
+                <p className="text-xs text-[#6B7A72] mt-0.5">{selectedSpot.subtitle}</p>
               </div>
 
+              {/* Admin-only Real Location Answer */}
+              {user.role === 'admin' && (
+                <div className="rounded-2xl bg-[#EAF2EE] border border-[#C1DACD] p-3 text-xs text-[#1E3F30]">
+                  <div className="font-bold flex items-center gap-1.5 mb-0.5">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Đáp án địa điểm thật (Chỉ Admin thấy):
+                  </div>
+                  <div className="font-extrabold text-sm">{selectedSpot.secretLocation}</div>
+                </div>
+              )}
+
+              {/* Photo Challenge Requirement (pose/composition only, no location spoiler) */}
               <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D7] p-3.5 text-sm text-[#2A3C34]">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#B46934] mb-1">
-                  Gợi ý chụp ảnh
+                  Thử thách khung hình
                 </div>
                 {selectedSpot.status === 'locked' && user.role !== 'admin' ? (
                   <p className="text-xs text-[#6E7D75] flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" />
-                    Ô ảnh này sẽ được BTC mở khóa trong chặng tiếp theo!
+                    Tọa độ này sẽ được BTC mở khóa ở chặng tiếp theo!
                   </p>
                 ) : (
-                  <p className="leading-relaxed">{selectedSpot.hint}</p>
+                  <p className="leading-relaxed text-xs sm:text-sm">{selectedSpot.hint}</p>
                 )}
               </div>
+
+              {/* Mini-game Giải Mã Tọa Độ */}
+              {selectedSpot.decoderGame && (selectedSpot.status !== 'locked' || user.role === 'admin') && (
+                <div className="rounded-2xl bg-gradient-to-br from-[#FFFDF8] to-[#F7EFE1] border border-[#E9D7BA] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#9C611F] flex items-center gap-1">
+                      <Compass className="w-3.5 h-3.5" />
+                      Mini-game Giải Mã Vị Trí
+                    </span>
+                    {isSelectedDecoded && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2D4F3E] text-white">
+                        Đã giải mã ✓
+                      </span>
+                    )}
+                  </div>
+
+                  {isSelectedDecoded ? (
+                    <div className="rounded-xl bg-white/90 border border-[#E5D5BA] p-3 text-xs text-[#1E3329] leading-relaxed">
+                      <div className="font-bold text-[#2D4F3E] mb-1">🧭 Manh mối đã mở khóa:</div>
+                      {selectedSpot.decoderGame.decodedClue}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-xs font-semibold text-[#2A3C34] flex items-start gap-1.5 leading-snug">
+                        <HelpCircle className="w-3.5 h-3.5 text-[#B46934] shrink-0 mt-0.5" />
+                        {selectedSpot.decoderGame.question}
+                      </p>
+                      <div className="space-y-1.5">
+                        {selectedSpot.decoderGame.options.map((opt, idx) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => handleAnswerDecoder(selectedSpot, idx)}
+                            className={`w-full text-left rounded-xl px-3 py-2 text-xs font-medium border transition cursor-pointer ${
+                              wrongOptionIdx === idx
+                                ? 'bg-[#FDF2EE] border-[#E8A795] text-[#9E3B1E]'
+                                : 'bg-white border-[#E4D9C7] hover:border-[#C88A3B] text-[#2A3C34]'
+                            }`}
+                          >
+                            {String.fromCharCode(65 + idx)}. {opt}
+                          </button>
+                        ))}
+                      </div>
+                      {wrongOptionIdx !== null && (
+                        <p className="text-[11px] text-[#9E3B1E]">
+                          Chưa chính xác lắm, thử suy luận lại nhé!
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
 
               {/* Completed teams */}
               {selectedSpot.completedByTeams.length > 0 && (
                 <div>
                   <div className="text-[11px] font-semibold text-[#5E6E66] mb-1.5">
-                    Các đội đã hoàn thành:
+                    Các đội đã tìm ra & hoàn thành:
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedSpot.completedByTeams.map((tid) => {

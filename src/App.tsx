@@ -249,6 +249,7 @@ export default function App() {
         {/* Leaderboard & Teams */}
         <LeaderboardSection
           teams={gameData.teams}
+          lateArrivals={gameData.lateArrivals}
           user={user}
           onAdminUpdateScore={async (teamId, delta) => {
             const next = await updateTeamScore(gameData, teamId, delta);

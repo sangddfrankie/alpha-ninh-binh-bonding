@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Award, Minus, Plus, Search, Trophy, Users, X } from 'lucide-react';
-import type { StaffProfile, Team } from '../types/game';
+import { Award, Clock, Minus, Plus, Search, ShieldCheck, Trophy, Users, X } from 'lucide-react';
+import type { LateArrivalMember, StaffProfile, Team } from '../types/game';
 
 interface LeaderboardSectionProps {
   teams: Team[];
+  lateArrivals: LateArrivalMember[];
   user: StaffProfile;
   onAdminUpdateScore: (teamId: string, delta: number) => Promise<void>;
 }
@@ -19,6 +20,7 @@ function normalizeVietnamese(str: string): string {
 
 export function LeaderboardSection({
   teams,
+  lateArrivals,
   user,
   onAdminUpdateScore,
 }: LeaderboardSectionProps) {
@@ -40,6 +42,15 @@ export function LeaderboardSection({
         team.members.some((m) => normalizeVietnamese(m).includes(normQuery))
     );
   }, [sortedTeams, normQuery]);
+
+  const matchedLateArrivals = useMemo(() => {
+    if (!normQuery) return lateArrivals;
+    return lateArrivals.filter(
+      (m) =>
+        normalizeVietnamese(m.name).includes(normQuery) ||
+        normalizeVietnamese(m.department).includes(normQuery)
+    );
+  }, [lateArrivals, normQuery]);
 
   async function handleScore(teamId: string, delta: number) {
     setBusyTeamId(teamId);
@@ -63,7 +74,7 @@ export function LeaderboardSection({
           </h2>
         </div>
         <span className="text-xs font-semibold text-[#4E6459] bg-[#ECE7DC] px-2.5 py-1 rounded-full">
-          {teams.length} đội
+          {teams.length} đội · 34 thành viên
         </span>
       </div>
 
@@ -74,7 +85,7 @@ export function LeaderboardSection({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm tên bạn hoặc cơ sở (vd: Minh Anh, CS2) trong 3 giây..."
+          placeholder="Tìm tên bạn hoặc tổ (vd: Nhật Ánh, TA NTL, Toán ML)..."
           className="w-full rounded-2xl border border-[#DFD8CC] bg-white pl-10 pr-10 py-3 text-sm text-[#1F2D27] placeholder:text-[#8E9B94] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#2D4F3E]/25 focus:border-[#2D4F3E]"
         />
         {query && (
@@ -120,7 +131,7 @@ export function LeaderboardSection({
 
       {/* Full Teams List */}
       <div className="space-y-3">
-        {matchedTeams.length === 0 ? (
+        {matchedTeams.length === 0 && matchedLateArrivals.length === 0 ? (
           <div className="rounded-2xl bg-white border border-[#E8E2D7] p-6 text-center text-sm text-[#6E7D75]">
             Không tìm thấy nhân sự hoặc đội nào khớp với “{query}”.
           </div>
@@ -144,7 +155,7 @@ export function LeaderboardSection({
                       <h3 className="text-sm font-extrabold text-[#1E3329] truncate">{team.name}</h3>
                       <div className="text-[11px] text-[#6B7A72] flex items-center gap-1">
                         <Users className="w-3 h-3" />
-                        {team.members.length} thành viên
+                        {team.members.length} thành viên · Trộn chéo phòng & tổ
                       </div>
                     </div>
                   </div>
@@ -182,7 +193,7 @@ export function LeaderboardSection({
                   </div>
                 </div>
 
-                {/* Members with campus tags */}
+                {/* Members with department tags */}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {team.members.map((member) => {
                     const isMatch = normQuery && normalizeVietnamese(member).includes(normQuery);
@@ -206,12 +217,51 @@ export function LeaderboardSection({
         )}
       </div>
 
-      {user.role === 'admin' && (
-        <div className="mt-3 text-[11px] text-[#7A5B2E] flex items-center gap-1.5 px-1">
-          <Award className="w-3.5 h-3.5" />
-          Chế độ BTC Admin: Bấm + / - để cộng trừ nhanh 50 điểm trực tiếp cho từng đội.
+      {/* Late Arrivals (Excluded from daytime scavenger hunt, joining Gala!) */}
+      {matchedLateArrivals.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-[#F5F1E9] border border-[#E5DDD0] p-4">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h3 className="text-xs font-extrabold text-[#4E4639] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#B46934]" />
+              Thành viên lên sau (Không tham gia săn ảnh ban ngày · Hội ngộ đêm Gala)
+            </h3>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#6B5F4E]">
+              {matchedLateArrivals.length} người
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {matchedLateArrivals.map((m) => {
+              const label = `${m.name} (${m.department})`;
+              const isMatch = normQuery && normalizeVietnamese(label).includes(normQuery);
+              return (
+                <span
+                  key={m.name}
+                  className={`text-[11px] px-2.5 py-1 rounded-full ${
+                    isMatch
+                      ? 'bg-[#D98E3A] text-white font-bold'
+                      : 'bg-white/90 text-[#4E5A54] border border-[#E5DDD0]'
+                  }`}
+                >
+                  {label}
+                </span>
+              );
+            })}
+          </div>
         </div>
       )}
+
+      {/* BTC Admin note */}
+      <div className="mt-3 rounded-2xl bg-white/70 border border-[#E8E2D7] px-3.5 py-2.5 text-[11px] text-[#5E6E66] flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#2D4F3E]" />
+          <strong>Trọng tài & Quản trị BTC:</strong> Đặng Đình Sáng (Toán ML)
+        </span>
+        {user.role === 'admin' && (
+          <span className="text-[#9C611F] font-semibold flex items-center gap-1">
+            <Award className="w-3 h-3" /> Chế độ Admin
+          </span>
+        )}
+      </div>
     </section>
   );
 }

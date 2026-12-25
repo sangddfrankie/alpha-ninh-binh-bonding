@@ -9,99 +9,198 @@
   "photoGrid": [
     {
       "id": 1,
-      "title": "Ô 1 · Cổng chào Di sản",
-      "subtitle": "Điểm hẹn đầu hành trình",
-      "imageUrl": "./images/spot-1.svg",
+      "title": "Ô #01 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Chùa Bái Đính — Hành lang La Hán (Sáng 26/12)",
+      "imageUrl": "./images/spot-1.jpg",
       "points": 100,
-      "hint": "Cả đội tạo dáng chữ A (Alpha) thật đều trước cổng chào.",
+      "hint": "Cả đội xếp hàng dọc theo chiều sâu khung hình, tạo dáng chữ A (Alpha) thật đều và nhẹ nhàng.",
+      "decoderGame": {
+        "question": "Giải mã chặng #01: Nơi nào trong lịch trình 26/12 có hàng trăm pho tượng đá xếp dọc hành lang gỗ dài tít tắp?",
+        "options": [
+          "Chặng sáng sớm (08:15 – 11:30)",
+          "Chặng trưa nghỉ chân (11:45 – 13:30)",
+          "Chặng chiều muộn leo núi (15:30 – 17:15)"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng sáng 26/12 · Hãy chú ý hai dãy hành lang dài hun hút ngay sau khi xuống xe điện!"
+      },
       "status": "open",
       "isSpecialSlot": false,
-      "completedByTeams": ["team-1", "team-2"]
+      "completedByTeams": []
     },
     {
       "id": 2,
-      "title": "Ô 2 · Bến thuyền Tràng An",
-      "subtitle": "Sông nước núi đá vôi",
-      "imageUrl": "./images/spot-2.svg",
+      "title": "Ô #02 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Chùa Bái Đính — Bảo Tháp cao tầng (Sáng 26/12)",
+      "imageUrl": "./images/spot-2.jpg",
       "points": 100,
-      "hint": "Chụp ảnh góc nghiêng nghệ thuật có bóng núi phản chiếu mặt nước.",
+      "hint": "Chụp góc từ dưới lên (low-angle) để bắt trọn cả đội cùng đỉnh kiến trúc nhiều tầng phía sau.",
+      "decoderGame": {
+        "question": "Giải mã chặng #02: Công trình cao nhất có thể nhìn thấy từ rất xa giữa sương sớm ngày 26/12 gồm mấy tầng kiến trúc?",
+        "options": [
+          "Tòa tháp nhiều tầng vươn cao giữa núi đá",
+          "Cây cầu gỗ bắc ngang đầm nước",
+          "Sảnh tiệc ngoài trời có đèn dây"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng sáng 26/12 · Ngước nhìn lên điểm cao nhất trong quần thể buổi sáng — đứng lùi ra khoảng sân rộng sẽ lấy trọn khung!"
+      },
       "status": "open",
       "isSpecialSlot": false,
-      "completedByTeams": ["team-1"]
+      "completedByTeams": []
     },
     {
       "id": 3,
-      "title": "Ô 3 · Con đường đá cổ",
-      "subtitle": "Sắc xanh cố đô",
-      "imageUrl": "./images/spot-3.svg",
+      "title": "Ô #03 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Nhà hàng Ba Cửa — Bữa trưa đặc sản Dê núi & Cơm cháy (11:45 – 13:30)",
+      "imageUrl": "./images/spot-3.jpg",
       "points": 100,
-      "hint": "Tái hiện dáng đi \"catwalk\" đồng bộ của ít nhất 5 thành viên.",
+      "hint": "Cả đội cùng nâng món ăn đặc trưng trên bàn và biểu cảm \"wow\" đậm chất review ẩm thực.",
+      "decoderGame": {
+        "question": "Giải mã chặng #03: Món ăn vàng rụm, giòn tan nổi tiếng nhất Ninh Bình thường ăn kèm sốt đậm đà là gì?",
+        "options": [
+          "Cơm cháy cố đô",
+          "Bánh cuốn Thanh Trì",
+          "Bún chả Hà Nội"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng trưa 26/12 · Ngay khi mâm đặc sản vừa lên bàn — nhớ chụp trước khi... ăn hết nhé!"
+      },
       "status": "open",
       "isSpecialSlot": false,
       "completedByTeams": []
     },
     {
       "id": 4,
-      "title": "Ô 4 · Góc cầu gỗ ven hồ",
-      "subtitle": "Ánh sáng chiều dịu nhẹ",
-      "imageUrl": "./images/spot-4.svg",
+      "title": "Ô #04 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Tuyệt Tịnh Cốc (Động Am Tiên) — Góc lòng hồ ngọc bích (13:45 – 15:15)",
+      "imageUrl": "./images/spot-4.jpg",
       "points": 100,
-      "hint": "Cả đội xếp theo thứ tự chiều cao tăng dần nhìn về phía núi.",
+      "hint": "Chụp ảnh góc nghiêng nghệ thuật toàn đội bên bờ đá, lấy trọn sắc xanh của núi và mặt nước phía sau.",
+      "decoderGame": {
+        "question": "Giải mã chặng #04: Địa danh đầu giờ chiều 26/12 nổi tiếng với mặt nước xanh ngọc bích nằm lọt thỏm giữa vách núi là chặng nào?",
+        "options": [
+          "Chặng đầu giờ chiều (13:45 – 15:15)",
+          "Chặng sáng sớm tại Villa",
+          "Chặng tối Gala BBQ"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng 13:45 – 15:15 · Sau khi bước qua đường hầm đá mát lạnh, hãy đi dạo men theo bờ nước để tìm đúng góc!"
+      },
       "status": "open",
       "isSpecialSlot": false,
-      "completedByTeams": ["team-2"]
+      "completedByTeams": []
     },
     {
       "id": 5,
-      "title": "Ô 5 · Đỉnh Hang Múa",
-      "subtitle": "Góc nhìn toàn cảnh Tam Cốc",
-      "imageUrl": "./images/spot-5.svg",
+      "title": "Ô #05 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Tuyệt Tịnh Cốc (Động Am Tiên) — Bức tường thành đá cổ rêu phong (13:45 – 15:15)",
+      "imageUrl": "./images/spot-5.jpg",
       "points": 120,
-      "hint": "Ảnh toàn đội giơ cao 1 vật mang màu xanh Alpha trên điểm cao.",
+      "hint": "Tái hiện dáng đi \"editorial\" cổ trang hoặc bước đi đồng bộ của cả đội trước bức tường đá cổ.",
+      "decoderGame": {
+        "question": "Giải mã chặng #05: Chi tiết kiến trúc nào tạo nên chất cổ kính trong bức ảnh này?",
+        "options": [
+          "Tường đá rêu phong & cổng mái ngói cổ",
+          "Nhà kính hiện đại",
+          "Bến tàu cao tốc"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng đầu giờ chiều 26/12 · Tìm đoạn tường thành bằng đá cổ gần lối lên chùa trên vách núi!"
+      },
       "status": "open",
       "isSpecialSlot": false,
       "completedByTeams": []
     },
     {
       "id": 6,
-      "title": "Ô 6 · Quán trà & đặc sản",
-      "subtitle": "Hương vị Ninh Bình",
-      "imageUrl": "./images/spot-6.svg",
+      "title": "Ô #06 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Hang Múa — Khu hồ sen & đường dạo gỗ dưới chân núi (15:30 – 17:15)",
+      "imageUrl": "./images/spot-6.jpg",
       "points": 100,
-      "hint": "Chụp ảnh \"review\" món đặc sản địa phương với biểu cảm bất ngờ nhất.",
+      "hint": "Cả đội xếp theo thứ tự chiều cao tăng dần nhìn về phía dãy núi đá vôi cực chill.",
+      "decoderGame": {
+        "question": "Giải mã chặng #06: Khu vực này phù hợp cho cả những thành viên không muốn leo bậc đá cao — nó nằm ở đâu?",
+        "options": [
+          "Ngay dưới chân núi của điểm tham quan cuối chiều 26/12",
+          "Trên xe 45 chỗ",
+          "Trong phòng ăn sáng Villa"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng 15:30 – 17:15 · Không cần leo cao! Hãy tìm lối đi bằng gỗ uốn lượn ngay khu vực chân núi."
+      },
       "status": "open",
       "isSpecialSlot": false,
-      "completedByTeams": ["team-3"]
+      "completedByTeams": []
     },
     {
       "id": 7,
-      "title": "Ô 7 · Khu vườn homestay",
-      "subtitle": "Không gian nghỉ dưỡng",
-      "imageUrl": "./images/spot-7.svg",
-      "points": 100,
-      "hint": "Tạo 1 khung hình tạp chí (editorial) với ánh nắng tự nhiên.",
-      "status": "locked",
+      "title": "Ô #07 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Hang Múa — Con đường gần 500 bậc đá uốn lượn (15:30 – 17:15)",
+      "imageUrl": "./images/spot-7.jpg",
+      "points": 120,
+      "hint": "Chụp ảnh nhìn từ trên xuống hoặc từ dưới lên trên những bậc đá uốn lượn, giơ cao 1 vật màu xanh.",
+      "decoderGame": {
+        "question": "Giải mã chặng #07: Con số thử thách thể lực nổi tiếng nhất trong lịch trình chiều thứ Bảy 26/12 là gì?",
+        "options": [
+          "Gần 500 bậc đá lên đỉnh núi",
+          "50 vòng chạy quanh hồ",
+          "10 km chèo thuyền"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng 15:30 – 17:15 · Chọn đoạn bậc thang đá có khúc cua nhìn xuống thung lũng xanh rì phía dưới!"
+      },
+      "status": "open",
       "isSpecialSlot": false,
       "completedByTeams": []
     },
     {
       "id": 8,
-      "title": "Ô 8 · Điểm Chốt Đặc Biệt",
+      "title": "Ô #08 · Điểm Chốt Đặc Biệt ★",
       "subtitle": "Giữ nguyên theo cấu trúc BTC",
-      "imageUrl": "./images/spot-8.svg",
+      "secretLocation": "Đỉnh Ngọa Long (Hang Múa) — Tượng Rồng Đá ngắm toàn cảnh (Ô 8 Đặc biệt)",
+      "imageUrl": "./images/spot-8.jpg",
       "points": 150,
-      "hint": "Ô số 8 đặc biệt đã chốt — ảnh toàn đội đủ 100% thành viên + slogan đội.",
+      "hint": "Ô số 8 đặc biệt đã chốt — ảnh chinh phục điểm cao nhất (hoặc đại diện đội check-in đủ slogan đội) trong ánh nắng chiều.",
+      "decoderGame": {
+        "question": "Giải mã Ô Đặc Biệt #08: Linh vật bằng đá nổi tiếng nằm uốn lượn trên đỉnh núi cao nhất chặng chiều 26/12 là gì?",
+        "options": [
+          "Rồng đá nằm trên đỉnh núi (Ngọa Long)",
+          "Tượng sư tử biển",
+          "Tháp đồng hồ"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Ô số 8 Đặc Biệt · Điểm cao biểu tượng của chiều 26/12 — khung cảnh nhìn xuống thung lũng và dòng sông uốn lượn đẹp nhất chuyến đi!"
+      },
       "status": "open",
       "isSpecialSlot": true,
-      "completedByTeams": ["team-4"]
+      "completedByTeams": []
     },
     {
       "id": 9,
-      "title": "Ô 9 · Khoảnh khắc Hoàng hôn",
-      "subtitle": "Chốt hạ trước đêm Gala",
-      "imageUrl": "./images/spot-9.svg",
+      "title": "Ô #09 · Tọa độ bí ẩn",
+      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
+      "secretLocation": "Hoàng hôn Ninh Bình / Khuôn viên Villa trước giờ Gala (17:30 – 19:00)",
+      "imageUrl": "./images/spot-9.jpg",
       "points": 120,
-      "hint": "Chụp silhouette (ngược sáng) hoặc khoảnh khắc cười tự nhiên nhất.",
+      "hint": "Chụp 1 khoảnh khắc hoàng hôn ngược sáng (silhouette) hoặc nụ cười tự nhiên nhất của cả đội trước giờ Gala.",
+      "decoderGame": {
+        "question": "Giải mã chặng #09: Khoảnh khắc chốt hạ cuối cùng trước khi bước vào tiệc tối Gala 19:00 diễn ra khi nào?",
+        "options": [
+          "Chiều muộn hoàng hôn (17:15 – 19:00)",
+          "Sáng sớm 06:00",
+          "Trưa nắng gắt 12:00"
+        ],
+        "correctIndex": 0,
+        "decodedClue": "Chặng chốt trước Gala · Canh đúng ánh chiều tà dịu nhẹ trên đường về hoặc tại sân vườn Villa!"
+      },
       "status": "locked",
       "isSpecialSlot": false,
       "completedByTeams": []
@@ -110,18 +209,18 @@
   "secretMissions": [
     {
       "id": "m1",
-      "title": "Nhiệm vụ ẩn #1 · Bắt trọn nụ cười chéo cơ sở",
+      "title": "Nhiệm vụ ẩn #1 · Bắt trọn nụ cười chéo tổ",
       "unlocked": true,
-      "unlockTime": "25/12 · 14:00",
+      "unlockTime": "26/12 · 08:30",
       "targetScope": "Toàn đội",
-      "description": "Chụp 1 bức ảnh candid (chụp lén tự nhiên, dễ thương) có ít nhất 2 thành viên khác cơ sở đang cười rạng rỡ và gửi kèm lời khen lên nhóm Zalo.",
+      "description": "Chụp 1 bức ảnh candid (tự nhiên, dễ thương) có ít nhất 2 thành viên khác tổ (TA ML / TA NTL / Toán ML) đang cười rạng rỡ và gửi kèm lời khen lên nhóm Zalo.",
       "points": 150
     },
     {
       "id": "m2",
       "title": "Nhiệm vụ ẩn #2 · Thước phim 15 giây Ninh Bình",
       "unlocked": false,
-      "unlockTime": "26/12 · 09:00",
+      "unlockTime": "26/12 · 13:30",
       "targetScope": "Toàn đội",
       "description": "Quay 1 clip ngắn 15 giây (dọc 9:16) giới thiệu đội theo phong cách nhẹ nhàng, thẩm mỹ — không dùng nhạc ồn ào.",
       "points": 200
@@ -130,9 +229,9 @@
       "id": "m3",
       "title": "Nhiệm vụ ẩn #3 · Mật thư đêm Gala",
       "unlocked": false,
-      "unlockTime": "26/12 · 17:00",
+      "unlockTime": "26/12 · 17:30",
       "targetScope": "Đại diện + Toàn đội",
-      "description": "Mở khóa trước giờ G 2 tiếng để chuẩn bị màn chào sân bất ngờ trên sân khấu Gala tối 26/12.",
+      "description": "Mở khóa trước giờ G 90 phút để chuẩn bị màn chào sân bất ngờ trên sân khấu Gala tối 26/12.",
       "points": 250
     }
   ],
@@ -155,7 +254,7 @@
     {
       "id": "g4",
       "category": "bus",
-      "prompt": "Một câu nói cửa miệng ở cơ sở bạn mà cơ sở khác nghe là nhận ra ngay?"
+      "prompt": "Một câu nói cửa miệng ở tổ bạn (TA ML / TA NTL / Toán ML) mà tổ khác nghe là nhận ra ngay?"
     },
     {
       "id": "g5",
@@ -175,7 +274,7 @@
     {
       "id": "g8",
       "category": "meal",
-      "prompt": "Nếu được đổi vai làm công việc của 1 đồng nghiệp khác cơ sở trong 1 ngày, bạn chọn ai?"
+      "prompt": "Nếu được đổi vai làm công việc của 1 đồng nghiệp khác tổ trong 1 ngày, bạn chọn ai?"
     }
   ],
   "teams": [
@@ -183,86 +282,93 @@
       "id": "team-1",
       "name": "Đội 1 · Tràng An Xanh",
       "colorHex": "#2D4F3E",
-      "score": 250,
+      "score": 0,
       "members": [
-        "Nguyễn Minh Anh (CS1)",
-        "Trần Quốc Bảo (CS2)",
-        "Lê Thu Hà (CS3)",
-        "Phạm Đức Huy (CS1)",
-        "Hoàng Mai Linh (CS2)",
-        "Vũ Ngọc Thảo (CS4)"
+        "Đặng Ngọc Dũng (Toán ML)",
+        "Nguyễn Lê Mai Phương (TA NTL)",
+        "Đào Nhật Ánh (TA ML)",
+        "Nguyễn Thị Vui (TA ML)",
+        "Dương Thu Hương (TA ML)",
+        "Nguyễn Thị Hải Anh (TA ML)"
       ]
     },
     {
       "id": "team-2",
       "name": "Đội 2 · Tam Cốc Chill",
       "colorHex": "#3E6B56",
-      "score": 200,
+      "score": 0,
       "members": [
-        "Đỗ Gia Khánh (CS1)",
-        "Nguyễn Thảo Vy (CS2)",
-        "Bùi Tuấn Kiệt (CS3)",
-        "Trịnh Lan Phương (CS4)",
-        "Ngô Quang Minh (CS1)",
-        "Đặng Khánh Linh (CS2)"
+        "Nguyễn Việt Quang (TA NTL)",
+        "Hoàng Thanh Thúy (Toán ML)",
+        "Hồ Cẩm Tú (TA ML)",
+        "Lê Ánh Duyên (TA ML)",
+        "Bùi Lan Hương (TA ML)",
+        "Nguyễn Thị Thanh Bình (TA ML)"
       ]
     },
     {
       "id": "team-3",
       "name": "Đội 3 · Hang Múa Peak",
       "colorHex": "#B46934",
-      "score": 150,
+      "score": 0,
       "members": [
-        "Phan Hải Đăng (CS2)",
-        "Lý Minh Thư (CS1)",
-        "Dương Anh Tú (CS3)",
-        "Tạ Quỳnh Anh (CS4)",
-        "Võ Hoàng Nam (CS1)",
-        "Chu Bảo Ngọc (CS3)"
+        "Nguyễn Hải Triều (TA NTL)",
+        "Nguyễn Ngọc Tú Anh (Toán ML)",
+        "Nguyễn Phương Thảo (TA ML)",
+        "Hoàng Thị Phương Thảo (TA ML)",
+        "Đàm Thị Thùy Giang (TA ML)",
+        "Nguyễn Thị Thiên Trang (TA ML)"
       ]
     },
     {
       "id": "team-4",
       "name": "Đội 4 · Cố Đô Hoa Lư",
       "colorHex": "#8A6B32",
-      "score": 150,
+      "score": 0,
       "members": [
-        "Mai Phương Thảo (CS1)",
-        "Lương Văn Đức (CS2)",
-        "Nguyễn Khánh Chi (CS3)",
-        "Trần Nhật Minh (CS4)",
-        "Đinh Thùy Dương (CS2)",
-        "Hà Trung Hiếu (CS1)"
+        "Trần Nhật Thành (TA NTL)",
+        "Lê Thanh Thủy (Toán ML)",
+        "Hoàng Nguyên Hạnh (TA NTL)",
+        "Lưu Thị Vân Anh (TA ML)",
+        "Hoàng Thị Như Quỳnh (TA ML)",
+        "Trần Khánh Linh (TA ML)"
       ]
     },
     {
       "id": "team-5",
       "name": "Đội 5 · Vân Long Mây",
       "colorHex": "#4B6B7A",
-      "score": 100,
+      "score": 0,
       "members": [
-        "Cao Thùy Trang (CS3)",
-        "Nguyễn Hữu Phúc (CS1)",
-        "Lê Bảo Trâm (CS2)",
-        "Phạm Gia Huy (CS4)",
-        "Tô Minh Châu (CS1)",
-        "Bạch Quốc Anh (CS3)"
+        "Trần Như Đức (TA ML)",
+        "Hoàng Thị Hằng Ngân (Toán ML)",
+        "Lê Hoàng Khánh Ngọc (TA NTL)",
+        "Nguyễn Thị Thúy Quỳnh (TA ML)",
+        "Lê Quỳnh Anh (TA ML)"
       ]
     },
     {
       "id": "team-6",
       "name": "Đội 6 · Cúc Phương Vibe",
       "colorHex": "#5C6F4E",
-      "score": 100,
+      "score": 0,
       "members": [
-        "Đoàn Ngọc Diệp (CS2)",
-        "Trần Hoàng Long (CS1)",
-        "Nguyễn Phương Linh (CS4)",
-        "Vũ Thanh Tùng (CS3)",
-        "Kiều Anh Thư (CS1)",
-        "Lâm Gia Bảo (CS2)"
+        "Phạm Thị Ái Nhân (Toán ML)",
+        "Vũ Thị Vân Dung (TA NTL)",
+        "Nguyễn Bích Hạnh (TA NTL)",
+        "Đàm Thị Ngọc Anh (TA ML)",
+        "Đàm Thị Ngọc Lan (TA ML)"
       ]
     }
+  ],
+  "lateArrivals": [
+    { "name": "Nguyễn Hải Ngọc", "department": "TA NTL", "note": "Lên sau" },
+    { "name": "Nguyễn Thanh Tâm", "department": "TA NTL", "note": "Lên sau" },
+    { "name": "Phạm Thị Kim Nguyên", "department": "TA ML", "note": "Lên sau" },
+    { "name": "Lương Thị Lý", "department": "TA ML", "note": "Lên sau" },
+    { "name": "Lê Trần Phương Thảo", "department": "TA ML", "note": "Lên sau" },
+    { "name": "Ngô Ánh Dương", "department": "TA ML", "note": "Lên sau" },
+    { "name": "Nguyễn Thị Như Quỳnh", "department": "TA ML", "note": "Lên sau (chỉ ăn sáng 27)" }
   ],
   "prizes": [
     {

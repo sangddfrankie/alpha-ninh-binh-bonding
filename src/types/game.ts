@@ -19,13 +19,26 @@ export interface EventConfig {
 
 export type PhotoSpotStatus = 'locked' | 'open' | 'completed';
 
+export interface SpotDecoderGame {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  decodedClue: string;
+}
+
 export interface PhotoSpot {
   id: number;
+  /** Hiển thị cho người chơi (không lộ tên địa điểm) */
   title: string;
   subtitle: string;
+  /** Chỉ Admin (sangddfrankie@gmail.com) mới nhìn thấy đáp án địa điểm thật */
+  secretLocation: string;
   imageUrl: string;
   points: number;
+  /** Yêu cầu tạo dáng / chụp ảnh (không tiết lộ tên địa điểm) */
   hint: string;
+  /** Mini-game giải mã tọa độ để nhận manh mối mơ hồ */
+  decoderGame?: SpotDecoderGame;
   status: PhotoSpotStatus;
   isSpecialSlot: boolean;
   completedByTeams: string[];
@@ -57,6 +70,12 @@ export interface Team {
   members: string[];
 }
 
+export interface LateArrivalMember {
+  name: string;
+  department: string;
+  note: string;
+}
+
 export interface Prize {
   id: string;
   name: string;
@@ -81,6 +100,7 @@ export interface GameData {
   secretMissions: SecretMission[];
   grillMePrompts: GrillPrompt[];
   teams: Team[];
+  lateArrivals: LateArrivalMember[];
   prizes: Prize[];
   checkins: CheckinItem[];
   source: 'supabase' | 'local';

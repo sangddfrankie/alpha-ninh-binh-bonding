@@ -7,11 +7,12 @@ import type {
   PhotoSpot,
   PhotoSpotStatus,
   SecretMission,
+  SpotDecoderGame,
   StaffProfile,
   Team,
 } from '../types/game';
 
-const LOCAL_OVERRIDE_KEY = 'alpha_bonding_local_state_v1';
+const LOCAL_OVERRIDE_KEY = 'alpha_bonding_local_state_v2';
 
 async function fetchFallbackJson(): Promise<GameData> {
   const res = await fetch('./data.json', { cache: 'no-store' });
@@ -21,6 +22,7 @@ async function fetchFallbackJson(): Promise<GameData> {
   const raw = (await res.json()) as Omit<GameData, 'checkins' | 'source'>;
   const fallback: GameData = {
     ...raw,
+    lateArrivals: raw.lateArrivals || [],
     checkins: [],
     source: 'local',
   };
@@ -32,6 +34,7 @@ async function fetchFallbackJson(): Promise<GameData> {
       return {
         ...fallback,
         ...parsed,
+        lateArrivals: fallback.lateArrivals,
         source: 'local',
       };
     }
@@ -79,7 +82,6 @@ export async function loadGameData(isDemoSession: boolean): Promise<GameData> {
       supabase.from('bonding_checkins').select('*').order('created_at', { ascending: false }).limit(50),
     ]);
 
-    // Nếu bảng Supabase chưa được chạy migration -> fallback êm ái về data.json
     if (teamsRes.error || spotsRes.error) {
       return fallback;
     }
@@ -107,19 +109,24 @@ export async function loadGameData(isDemoSession: boolean): Promise<GameData> {
 
     const photoGrid: PhotoSpot[] =
       spotsRes.data && spotsRes.data.length === 9
-        ? spotsRes.data.map((row) => ({
-            id: Number(row.id),
-            title: String(row.title),
-            subtitle: String(row.subtitle || ''),
-            imageUrl: String(row.image_url || `./images/spot-${row.id}.svg`),
-            points: Number(row.points || 100),
-            hint: String(row.hint || ''),
-            status: (row.status as PhotoSpotStatus) || 'open',
-            isSpecialSlot: Boolean(row.is_special_slot) || Number(row.id) === 8,
-            completedByTeams: Array.isArray(row.completed_by_teams)
-              ? row.completed_by_teams.map(String)
-              : [],
-          }))
+        ? spotsRes.data.map((row) => {
+            const fb = fallback.photoGrid.find((x) => x.id === Number(row.id));
+            return {
+              id: Number(row.id),
+              title: String(row.title || fb?.title || `Ô #0${row.id}`),
+              subtitle: String(row.subtitle || fb?.subtitle || ''),
+              secretLocation: String(row.secret_location || fb?.secretLocation || ''),
+              imageUrl: String(row.image_url || fb?.imageUrl || `./images/spot-${row.id}.jpg`),
+              points: Number(row.points || fb?.points || 100),
+              hint: String(row.hint || fb?.hint || ''),
+              decoderGame: (row.decoder_game as SpotDecoderGame | undefined) || fb?.decoderGame,
+              status: (row.status as PhotoSpotStatus) || 'open',
+              isSpecialSlot: Boolean(row.is_special_slot) || Number(row.id) === 8,
+              completedByTeams: Array.isArray(row.completed_by_teams)
+                ? row.completed_by_teams.map(String)
+                : [],
+            };
+          })
         : fallback.photoGrid;
 
     const secretMissions: SecretMission[] =
@@ -164,6 +171,7 @@ export async function loadGameData(isDemoSession: boolean): Promise<GameData> {
       secretMissions,
       grillMePrompts,
       teams,
+      lateArrivals: fallback.lateArrivals,
       prizes: fallback.prizes,
       checkins,
       source: 'supabase',

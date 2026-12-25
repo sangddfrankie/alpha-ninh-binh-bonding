@@ -4,14 +4,25 @@ import type { RawProfileRole, StaffProfile, StaffRole } from '../types/game';
 const DEMO_SESSION_KEY = 'alpha_bonding_demo_staff_v1';
 
 /**
- * Phân quyền đồng bộ hoàn toàn với Alpha Academy Supabase (`public.profiles.role`):
- * - `admin` -> Toàn quyền BTC (chấm điểm, mở khóa nhiệm vụ, sửa ô ảnh, duyệt check-in)
- * - `manager` | `teacher` -> Quyền Nhân sự tham gia game
- * - `parent` hoặc khác -> Không phải nhân sự, từ chối truy cập
+ * Tài khoản Admin duy nhất có toàn quyền xem đáp án địa điểm, nhiệm vụ ẩn & quản trị game Bonding.
  */
-export function toStaffRole(role: unknown): StaffRole | null {
-  if (role === 'admin') return 'admin';
-  if (role === 'teacher' || role === 'manager') return 'teacher';
+export const BONDING_ADMIN_EMAIL = 'sangddfrankie@gmail.com';
+
+/**
+ * Phân quyền đồng bộ từ Supabase Alpha Academy (`public.profiles.role`),
+ * nhưng chỉ duy nhất `sangddfrankie@gmail.com` có quyền `admin` trong game Bonding.
+ * - `sangddfrankie@gmail.com` -> 'admin' (Toàn quyền BTC)
+ * - Các tài khoản staff khác (`admin` | `manager` | `teacher` trên Alpha Academy) -> 'teacher' (Nhân sự chơi game)
+ * - `parent` hoặc chưa cấp quyền -> null (Từ chối truy cập)
+ */
+export function resolveBondingRole(email: string, profileRole: unknown): StaffRole | null {
+  const cleanEmail = email.trim().toLowerCase();
+  if (cleanEmail === BONDING_ADMIN_EMAIL) {
+    return 'admin';
+  }
+  if (profileRole === 'admin' || profileRole === 'manager' || profileRole === 'teacher') {
+    return 'teacher';
+  }
   return null;
 }
 
@@ -22,28 +33,21 @@ function toRawRole(role: unknown): RawProfileRole {
   return 'parent';
 }
 
-export const DEMO_ACCOUNTS: Record<StaffRole, StaffProfile> = {
-  teacher: {
-    id: 'demo-teacher',
-    email: 'teacher@alphaacademyhn.edu.vn',
-    fullName: 'Nhân sự Alpha (Xem thử)',
-    role: 'teacher',
-    rawRole: 'teacher',
-  },
-  admin: {
-    id: 'demo-admin',
-    email: 'admin@alphaacademyhn.edu.vn',
-    fullName: 'BTC Admin Alpha (Xem thử)',
-    role: 'admin',
-    rawRole: 'admin',
-  },
+export const DEMO_STAFF_PROFILE: StaffProfile = {
+  id: 'demo-teacher',
+  email: 'teacher@alphaacademyhn.edu.vn',
+  fullName: 'Nhân sự Alpha (Xem thử)',
+  role: 'teacher',
+  rawRole: 'teacher',
 };
 
 export async function getCurrentStaff(): Promise<StaffProfile | null> {
   try {
     const demoRaw = localStorage.getItem(DEMO_SESSION_KEY);
     if (demoRaw) {
-      return JSON.parse(demoRaw) as StaffProfile;
+      const parsed = JSON.parse(demoRaw) as StaffProfile;
+      // Bảo vệ: phiên demo không bao giờ được mang quyền admin
+      return { ...parsed, role: 'teacher' };
     }
   } catch {
     // ignore storage errors
@@ -63,13 +67,14 @@ export async function getCurrentStaff(): Promise<StaffProfile | null> {
     .eq('id', session.user.id)
     .maybeSingle();
 
-  const staffRole = toStaffRole(profile?.role);
+  const resolvedEmail = String(profile?.email || session.user.email || '');
+  const staffRole = resolveBondingRole(resolvedEmail, profile?.role);
   if (!staffRole) return null;
 
   return {
     id: String(profile?.id || session.user.id),
-    email: String(profile?.email || session.user.email || ''),
-    fullName: String(profile?.full_name || session.user.email?.split('@')[0] || 'Nhân sự Alpha'),
+    email: resolvedEmail,
+    fullName: String(profile?.full_name || resolvedEmail.split('@')[0] || 'Nhân sự Alpha'),
     role: staffRole,
     rawRole: toRawRole(profile?.role),
   };
@@ -87,7 +92,6 @@ export async function signInStaff(email: string, password: string): Promise<Staf
     throw new Error('Chưa cấu hình kết nối Supabase. Bạn có thể dùng chế độ Xem thử bên dưới.');
   }
 
-  // Clear demo session if any
   try {
     localStorage.removeItem(DEMO_SESSION_KEY);
   } catch {
@@ -121,14 +125,13 @@ export async function signInStaff(email: string, password: string): Promise<Staf
   return staff;
 }
 
-export function signInDemo(role: StaffRole): StaffProfile {
-  const profile = DEMO_ACCOUNTS[role];
+export function signInDemoStaff(): StaffProfile {
   try {
-    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(profile));
+    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(DEMO_STAFF_PROFILE));
   } catch {
     // ignore
   }
-  return profile;
+  return DEMO_STAFF_PROFILE;
 }
 
 export async function signOutStaff(): Promise<void> {
