@@ -288,8 +288,7 @@
         "Vũ Thị Vân Dung (C101 · TA NTL)",
         "Nguyễn Thị Vui (C103 · TA ML)",
         "Hoàng Thị Phương Thảo (C103 · TA ML)",
-        "Lưu Thị Vân Anh (C103 · TA ML)",
-        "Đàm Thị Ngọc Lan (C103 · TA ML)"
+        "Lưu Thị Vân Anh (C103 · TA ML)"
       ]
     },
     {
@@ -362,13 +361,14 @@
     }
   ],
   "lateArrivals": [
-    { "name": "Nguyễn Hải Ngọc", "department": "TA NTL", "note": "Lên sau" },
-    { "name": "Nguyễn Thanh Tâm", "department": "TA NTL", "note": "Lên sau" },
-    { "name": "Phạm Thị Kim Nguyên", "department": "TA ML", "note": "Lên sau" },
-    { "name": "Lương Thị Lý", "department": "TA ML", "note": "Lên sau" },
-    { "name": "Lê Trần Phương Thảo", "department": "TA ML", "note": "Lên sau" },
-    { "name": "Ngô Ánh Dương", "department": "TA ML", "note": "Lên sau" },
-    { "name": "Nguyễn Thị Như Quỳnh", "department": "TA ML", "note": "Lên sau (chỉ ăn sáng 27)" }
+    { "name": "Nguyễn Hải Ngọc", "department": "C101 · TA NTL", "note": "Lên sau" },
+    { "name": "Nguyễn Thanh Tâm", "department": "C101 · TA NTL", "note": "Lên sau" },
+    { "name": "Phạm Thị Kim Nguyên", "department": "C102 · TA ML", "note": "Lên sau" },
+    { "name": "Lương Thị Lý", "department": "C103 · TA ML", "note": "Lên sau" },
+    { "name": "Đàm Thị Ngọc Lan", "department": "C103 · TA ML", "note": "Lên sau" },
+    { "name": "Nguyễn Thị Như Quỳnh", "department": "C103 · TA ML", "note": "Lên sau" },
+    { "name": "Lê Trần Phương Thảo", "department": "C104 · TA ML", "note": "Lên sau" },
+    { "name": "Ngô Ánh Dương", "department": "C104 · TA ML", "note": "Lên sau" }
   ],
   "prizes": [
     {

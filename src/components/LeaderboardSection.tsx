@@ -74,7 +74,7 @@ export function LeaderboardSection({
           </h2>
         </div>
         <span className="text-xs font-semibold text-[#4E6459] bg-[#ECE7DC] px-2.5 py-1 rounded-full">
-          {teams.length} đội · 34 thành viên
+          {teams.length} đội · {teams.reduce((sum, t) => sum + t.members.length, 0)} thành viên
         </span>
       </div>
 
