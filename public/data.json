@@ -280,84 +280,84 @@
   "teams": [
     {
       "id": "team-1",
-      "name": "Đội 1 · Tràng An Xanh",
+      "name": "Đội 1 · Phòng C101 + C103",
       "colorHex": "#2D4F3E",
       "score": 0,
       "members": [
-        "Đặng Ngọc Dũng (Toán ML)",
-        "Nguyễn Lê Mai Phương (TA NTL)",
-        "Đào Nhật Ánh (TA ML)",
-        "Nguyễn Thị Vui (TA ML)",
-        "Dương Thu Hương (TA ML)",
-        "Nguyễn Thị Hải Anh (TA ML)"
+        "Nguyễn Lê Mai Phương (C101 · TA NTL)",
+        "Vũ Thị Vân Dung (C101 · TA NTL)",
+        "Nguyễn Thị Vui (C103 · TA ML)",
+        "Hoàng Thị Phương Thảo (C103 · TA ML)",
+        "Lưu Thị Vân Anh (C103 · TA ML)",
+        "Đàm Thị Ngọc Lan (C103 · TA ML)"
       ]
     },
     {
       "id": "team-2",
-      "name": "Đội 2 · Tam Cốc Chill",
+      "name": "Đội 2 · Phòng C102 + C201",
       "colorHex": "#3E6B56",
       "score": 0,
       "members": [
-        "Nguyễn Việt Quang (TA NTL)",
-        "Hoàng Thanh Thúy (Toán ML)",
-        "Hồ Cẩm Tú (TA ML)",
-        "Lê Ánh Duyên (TA ML)",
-        "Bùi Lan Hương (TA ML)",
-        "Nguyễn Thị Thanh Bình (TA ML)"
+        "Đào Nhật Ánh (C102 · TA ML)",
+        "Hồ Cẩm Tú (C102 · TA ML)",
+        "Nguyễn Phương Thảo (C102 · TA ML)",
+        "Đặng Ngọc Dũng (C201 · Toán ML)",
+        "Trần Như Đức (C201 · TA ML)"
       ]
     },
     {
       "id": "team-3",
-      "name": "Đội 3 · Hang Múa Peak",
+      "name": "Đội 3 · Phòng C104 + C202",
       "colorHex": "#B46934",
       "score": 0,
       "members": [
-        "Nguyễn Hải Triều (TA NTL)",
-        "Nguyễn Ngọc Tú Anh (Toán ML)",
-        "Nguyễn Phương Thảo (TA ML)",
-        "Hoàng Thị Phương Thảo (TA ML)",
-        "Đàm Thị Thùy Giang (TA ML)",
-        "Nguyễn Thị Thiên Trang (TA ML)"
+        "Lê Ánh Duyên (C104 · TA ML)",
+        "Nguyễn Thị Thúy Quỳnh (C104 · TA ML)",
+        "Nguyễn Việt Quang (C202 · TA NTL)",
+        "Nguyễn Hải Triều (C202 · TA NTL)",
+        "Trần Nhật Thành (C202 · TA NTL)"
       ]
     },
     {
       "id": "team-4",
-      "name": "Đội 4 · Cố Đô Hoa Lư",
+      "name": "Đội 4 · Phòng C203 + A201",
       "colorHex": "#8A6B32",
       "score": 0,
       "members": [
-        "Trần Nhật Thành (TA NTL)",
-        "Lê Thanh Thủy (Toán ML)",
-        "Hoàng Nguyên Hạnh (TA NTL)",
-        "Lưu Thị Vân Anh (TA ML)",
-        "Hoàng Thị Như Quỳnh (TA ML)",
-        "Trần Khánh Linh (TA ML)"
+        "Hoàng Thanh Thúy (C203 · Toán ML)",
+        "Nguyễn Ngọc Tú Anh (C203 · Toán ML)",
+        "Lê Thanh Thủy (C203 · Toán ML)",
+        "Dương Thu Hương (A201 · TA ML)",
+        "Bùi Lan Hương (A201 · TA ML)",
+        "Hoàng Thị Như Quỳnh (A201 · TA ML)"
       ]
     },
     {
       "id": "team-5",
-      "name": "Đội 5 · Vân Long Mây",
+      "name": "Đội 5 · Phòng C204 + A202",
       "colorHex": "#4B6B7A",
       "score": 0,
       "members": [
-        "Trần Như Đức (TA ML)",
-        "Hoàng Thị Hằng Ngân (Toán ML)",
-        "Lê Hoàng Khánh Ngọc (TA NTL)",
-        "Nguyễn Thị Thúy Quỳnh (TA ML)",
-        "Lê Quỳnh Anh (TA ML)"
+        "Hoàng Nguyên Hạnh (C204 · TA NTL)",
+        "Lê Hoàng Khánh Ngọc (C204 · TA NTL)",
+        "Nguyễn Bích Hạnh (C204 · TA NTL)",
+        "Phạm Thị Ái Nhân (A202 · Toán ML)",
+        "Đàm Thị Thùy Giang (A202 · TA ML)",
+        "Lê Quỳnh Anh (A202 · TA ML)"
       ]
     },
     {
       "id": "team-6",
-      "name": "Đội 6 · Cúc Phương Vibe",
+      "name": "Đội 6 · Phòng C301 + A203 + B201",
       "colorHex": "#5C6F4E",
       "score": 0,
       "members": [
-        "Phạm Thị Ái Nhân (Toán ML)",
-        "Vũ Thị Vân Dung (TA NTL)",
-        "Nguyễn Bích Hạnh (TA NTL)",
-        "Đàm Thị Ngọc Anh (TA ML)",
-        "Đàm Thị Ngọc Lan (TA ML)"
+        "Đàm Thị Ngọc Anh (C301 · TA ML)",
+        "Hoàng Thị Hằng Ngân (C301 · Toán ML)",
+        "Nguyễn Thị Thanh Bình (A203 · TA ML)",
+        "Trần Khánh Linh (A203 · TA ML)",
+        "Nguyễn Thị Hải Anh (B201 · TA ML)",
+        "Nguyễn Thị Thiên Trang (B201 · TA ML)"
       ]
     }
   ],

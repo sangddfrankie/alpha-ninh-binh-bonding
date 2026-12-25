@@ -202,12 +202,12 @@ values (
 on conflict (event_key) do nothing;
 
 insert into public.bonding_teams (id, name, color_hex, score, members, sort_order) values
-  ('team-1', 'Đội 1 · Tràng An Xanh', '#2D4F3E', 0, '["Đặng Ngọc Dũng (Toán ML)", "Nguyễn Lê Mai Phương (TA NTL)", "Đào Nhật Ánh (TA ML)", "Nguyễn Thị Vui (TA ML)", "Dương Thu Hương (TA ML)", "Nguyễn Thị Hải Anh (TA ML)"]'::jsonb, 1),
-  ('team-2', 'Đội 2 · Tam Cốc Chill', '#3E6B56', 0, '["Nguyễn Việt Quang (TA NTL)", "Hoàng Thanh Thúy (Toán ML)", "Hồ Cẩm Tú (TA ML)", "Lê Ánh Duyên (TA ML)", "Bùi Lan Hương (TA ML)", "Nguyễn Thị Thanh Bình (TA ML)"]'::jsonb, 2),
-  ('team-3', 'Đội 3 · Hang Múa Peak', '#B46934', 0, '["Nguyễn Hải Triều (TA NTL)", "Nguyễn Ngọc Tú Anh (Toán ML)", "Nguyễn Phương Thảo (TA ML)", "Hoàng Thị Phương Thảo (TA ML)", "Đàm Thị Thùy Giang (TA ML)", "Nguyễn Thị Thiên Trang (TA ML)"]'::jsonb, 3),
-  ('team-4', 'Đội 4 · Cố Đô Hoa Lư', '#8A6B32', 0, '["Trần Nhật Thành (TA NTL)", "Lê Thanh Thủy (Toán ML)", "Hoàng Nguyên Hạnh (TA NTL)", "Lưu Thị Vân Anh (TA ML)", "Hoàng Thị Như Quỳnh (TA ML)", "Trần Khánh Linh (TA ML)"]'::jsonb, 4),
-  ('team-5', 'Đội 5 · Vân Long Mây', '#4B6B7A', 0, '["Trần Như Đức (TA ML)", "Hoàng Thị Hằng Ngân (Toán ML)", "Lê Hoàng Khánh Ngọc (TA NTL)", "Nguyễn Thị Thúy Quỳnh (TA ML)", "Lê Quỳnh Anh (TA ML)"]'::jsonb, 5),
-  ('team-6', 'Đội 6 · Cúc Phương Vibe', '#5C6F4E', 0, '["Phạm Thị Ái Nhân (Toán ML)", "Vũ Thị Vân Dung (TA NTL)", "Nguyễn Bích Hạnh (TA NTL)", "Đàm Thị Ngọc Anh (TA ML)", "Đàm Thị Ngọc Lan (TA ML)"]'::jsonb, 6)
+  ('team-1', 'Đội 1 · Phòng C101 + C103', '#2D4F3E', 0, '["Nguyễn Lê Mai Phương (C101 · TA NTL)", "Vũ Thị Vân Dung (C101 · TA NTL)", "Nguyễn Thị Vui (C103 · TA ML)", "Hoàng Thị Phương Thảo (C103 · TA ML)", "Lưu Thị Vân Anh (C103 · TA ML)", "Đàm Thị Ngọc Lan (C103 · TA ML)"]'::jsonb, 1),
+  ('team-2', 'Đội 2 · Phòng C102 + C201', '#3E6B56', 0, '["Đào Nhật Ánh (C102 · TA ML)", "Hồ Cẩm Tú (C102 · TA ML)", "Nguyễn Phương Thảo (C102 · TA ML)", "Đặng Ngọc Dũng (C201 · Toán ML)", "Trần Như Đức (C201 · TA ML)"]'::jsonb, 2),
+  ('team-3', 'Đội 3 · Phòng C104 + C202', '#B46934', 0, '["Lê Ánh Duyên (C104 · TA ML)", "Nguyễn Thị Thúy Quỳnh (C104 · TA ML)", "Nguyễn Việt Quang (C202 · TA NTL)", "Nguyễn Hải Triều (C202 · TA NTL)", "Trần Nhật Thành (C202 · TA NTL)"]'::jsonb, 3),
+  ('team-4', 'Đội 4 · Phòng C203 + A201', '#8A6B32', 0, '["Hoàng Thanh Thúy (C203 · Toán ML)", "Nguyễn Ngọc Tú Anh (C203 · Toán ML)", "Lê Thanh Thủy (C203 · Toán ML)", "Dương Thu Hương (A201 · TA ML)", "Bùi Lan Hương (A201 · TA ML)", "Hoàng Thị Như Quỳnh (A201 · TA ML)"]'::jsonb, 4),
+  ('team-5', 'Đội 5 · Phòng C204 + A202', '#4B6B7A', 0, '["Hoàng Nguyên Hạnh (C204 · TA NTL)", "Lê Hoàng Khánh Ngọc (C204 · TA NTL)", "Nguyễn Bích Hạnh (C204 · TA NTL)", "Phạm Thị Ái Nhân (A202 · Toán ML)", "Đàm Thị Thùy Giang (A202 · TA ML)", "Lê Quỳnh Anh (A202 · TA ML)"]'::jsonb, 5),
+  ('team-6', 'Đội 6 · Phòng C301 + A203 + B201', '#5C6F4E', 0, '["Đàm Thị Ngọc Anh (C301 · TA ML)", "Hoàng Thị Hằng Ngân (C301 · Toán ML)", "Nguyễn Thị Thanh Bình (A203 · TA ML)", "Trần Khánh Linh (A203 · TA ML)", "Nguyễn Thị Hải Anh (B201 · TA ML)", "Nguyễn Thị Thiên Trang (B201 · TA ML)"]'::jsonb, 6)
 on conflict (id) do update set
   name = excluded.name,
   members = excluded.members,

@@ -12,7 +12,7 @@ import type {
   Team,
 } from '../types/game';
 
-const LOCAL_OVERRIDE_KEY = 'alpha_bonding_local_state_v2';
+const LOCAL_OVERRIDE_KEY = 'alpha_bonding_local_state_v3';
 
 async function fetchFallbackJson(): Promise<GameData> {
   const res = await fetch('./data.json', { cache: 'no-store' });

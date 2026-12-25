@@ -32,8 +32,8 @@ import type { CheckinItem, GameData, PhotoSpotStatus, StaffProfile } from './typ
 const RULES = [
   {
     icon: '👥',
-    title: 'Trộn đội chéo cơ sở',
-    desc: '6 đội ngẫu nhiên — tìm tên bạn ở mục Xếp hạng trong 3 giây.',
+    title: 'Ghép đội theo phòng',
+    desc: '6 đội ghép nguyên phòng — tìm tên hoặc số phòng của bạn trong 3 giây.',
   },
   {
     icon: '📸',

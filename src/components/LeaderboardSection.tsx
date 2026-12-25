@@ -155,7 +155,7 @@ export function LeaderboardSection({
                       <h3 className="text-sm font-extrabold text-[#1E3329] truncate">{team.name}</h3>
                       <div className="text-[11px] text-[#6B7A72] flex items-center gap-1">
                         <Users className="w-3 h-3" />
-                        {team.members.length} thành viên · Trộn chéo phòng & tổ
+                        {team.members.length} thành viên · Ghép theo phòng
                       </div>
                     </div>
                   </div>
