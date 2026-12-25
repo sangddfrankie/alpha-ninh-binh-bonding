@@ -1,3 +1,4 @@
+import { friendlyError } from './errors';
 import { supabase } from './supabase';
 
 const BUCKET_NAME = 'bonding-photos';
@@ -119,7 +120,7 @@ export async function uploadTeamSpotPhoto(
   ]).finally(() => window.clearTimeout(timer));
 
   if (error) {
-    throw new Error(`Không thể tải ảnh lên máy chủ: ${error.message}`);
+    throw new Error(friendlyError(error.message));
   }
 
   const { data: pub } = supabase.storage.from(BUCKET_NAME).getPublicUrl(fileName);

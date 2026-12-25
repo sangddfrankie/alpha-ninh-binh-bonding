@@ -1,5 +1,7 @@
 # Alpha Education — Ninh Bình Bonding 2026
 
+> Kiểm thử (dùng Supabase giả, không chạm dữ liệu thật): `npm test` (nhiều người cùng nộp/chấm) và `npm run test:e2e` (trình duyệt thật, cần cài Google Chrome).
+
 Web app **Mobile-First** cho chương trình Bonding Ninh Bình (25–27/12/2026) của Alpha Education, sử dụng chung hệ thống đăng nhập và phân quyền **Supabase của Alpha Academy** (`public.profiles`, `public.is_staff()`, `public.is_admin()`).
 
 ## Tính năng chính

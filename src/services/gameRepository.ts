@@ -1,3 +1,4 @@
+import { friendlyError } from '../lib/errors';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type {
   CheckinItem,
@@ -186,30 +187,62 @@ export async function loadGameData(isDemoSession: boolean): Promise<GameData> {
   }
 }
 
-/** Cộng điểm dựa trên điểm MỚI NHẤT trên máy chủ, tránh ghi đè bằng số cũ trên màn hình. */
-async function addTeamScore(teamId: string, delta: number): Promise<void> {
-  if (!supabase) return;
-  const { data: row, error: readErr } = await supabase
-    .from('bonding_teams')
-    .select('score')
-    .eq('id', teamId)
-    .single();
-  if (readErr) throw new Error(`Không thể đọc điểm đội: ${readErr.message}`);
-
-  const { data, error } = await supabase
-    .from('bonding_teams')
-    .update({
-      score: Math.max(0, Number(row.score || 0) + delta),
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', teamId)
-    .select('id');
-  if (error || !data?.length) {
-    throw new Error(`Không thể cập nhật điểm: ${error?.message || 'không có quyền'}`);
-  }
+/** Các thao tác chấm điểm trên một máy chạy lần lượt, bấm nhanh không đè điểm lên nhau. */
+let adminQueue: Promise<unknown> = Promise.resolve();
+function inTurn<A extends unknown[], R>(fn: (...args: A) => Promise<R>): (...args: A) => Promise<R> {
+  return (...args: A) => {
+    const run = adminQueue.then(() => fn(...args));
+    adminQueue = run.catch(() => undefined);
+    return run;
+  };
 }
 
-export async function updateTeamScore(
+/** Chỉ ghi điểm khi điểm chưa bị máy khác đổi kể từ lúc đọc; bị đổi thì đọc lại. */
+async function addTeamScore(teamId: string, delta: number): Promise<void> {
+  if (!supabase) return;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { data: row, error: readErr } = await supabase
+      .from('bonding_teams')
+      .select('score')
+      .eq('id', teamId)
+      .single();
+    if (readErr) throw new Error(`Không thể đọc điểm đội: ${readErr.message}`);
+
+    const { data, error } = await supabase
+      .from('bonding_teams')
+      .update({
+        score: Math.max(0, Number(row.score || 0) + delta),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', teamId)
+      .eq('score', row.score)
+      .select('id');
+    if (error) throw new Error(`Không thể cập nhật điểm: ${error.message}`);
+    if (data?.length) return;
+  }
+  throw new Error('Không thể cập nhật điểm: không có quyền hoặc máy khác đang chấm liên tục.');
+}
+
+/** Đọc danh sách mới nhất rồi mới thêm/bớt đội, không ghi đè bằng bản cũ trên màn hình. */
+async function setTeamCompleted(spotId: number, teamId: string, done: boolean): Promise<void> {
+  if (!supabase) return;
+  const { data: row, error: readErr } = await supabase
+    .from('bonding_photo_spots')
+    .select('completed_by_teams')
+    .eq('id', spotId)
+    .single();
+  if (readErr) return console.warn('completed_by_teams:', readErr.message);
+  const others = (Array.isArray(row.completed_by_teams) ? row.completed_by_teams : []).filter(
+    (id: string) => id !== teamId
+  );
+  const { error } = await supabase
+    .from('bonding_photo_spots')
+    .update({ completed_by_teams: done ? [...others, teamId] : others })
+    .eq('id', spotId);
+  if (error) console.warn('completed_by_teams:', error.message);
+}
+
+export const updateTeamScore = inTurn(async function (
   currentData: GameData,
   teamId: string,
   delta: number
@@ -226,7 +259,7 @@ export async function updateTeamScore(
   const next = { ...currentData, teams: nextTeams };
   if (currentData.source === 'local') persistLocalOverride(next);
   return next;
-}
+});
 
 export async function updatePhotoSpotStatus(
   currentData: GameData,
@@ -246,6 +279,27 @@ export async function updatePhotoSpotStatus(
   const next = { ...currentData, photoGrid: nextGrid };
   if (currentData.source === 'local') persistLocalOverride(next);
   return next;
+}
+
+const REQUEST_TIMEOUT_MS = 30000;
+
+function timeoutSignal(): AbortSignal {
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  return controller.signal;
+}
+
+/** Hỏi máy chủ trước khi nộp: ô có thể vừa bị khoá mà điện thoại chưa làm mới. */
+export async function ensureSpotOpen(spotId: number): Promise<void> {
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from('bonding_photo_spots')
+    .select('status')
+    .eq('id', spotId)
+    .abortSignal(timeoutSignal())
+    .maybeSingle();
+  if (error) throw new Error(friendlyError(error.message));
+  if (data?.status === 'locked') throw new Error('Ô này vừa bị khoá, BTC không nhận thêm bài.');
 }
 
 export async function submitSpotCheckin(
@@ -270,6 +324,7 @@ export async function submitSpotCheckin(
   };
 
   if (currentData.source === 'supabase' && supabase) {
+    await ensureSpotOpen(spotId);
     const { data, error } = await supabase
       .from('bonding_checkins')
       .insert({
@@ -283,9 +338,10 @@ export async function submitSpotCheckin(
         status: 'pending',
       })
       .select()
+      .abortSignal(timeoutSignal())
       .single();
 
-    if (error) throw new Error(`Không thể gửi bài nộp: ${error.message}`);
+    if (error) throw new Error(friendlyError(error.message));
     if (data) {
       newCheckin.id = String(data.id);
       newCheckin.createdAt = String(data.created_at);
@@ -300,11 +356,11 @@ export async function submitSpotCheckin(
   return next;
 }
 
-export async function approveCheckin(
+export const approveCheckin = inTurn(async function (
   currentData: GameData,
   checkin: CheckinItem,
   approve: boolean,
-  bonusPoints = 0
+  bonusPoints: number = 0
 ): Promise<GameData> {
   const newStatus = approve ? 'approved' : 'rejected';
   const spot = currentData.photoGrid.find((s) => s.id === checkin.spotId);
@@ -368,6 +424,8 @@ export async function approveCheckin(
       .eq('id', checkin.id)
       .eq('status', 'pending')
       .select('id');
+    // 23505: chỉ mục chống trùng trên máy chủ (hai máy chấm hai bài trùng cùng lúc).
+    if (chkErr?.code === '23505') throw new Error(DUPLICATE_MESSAGE);
     if (chkErr) throw new Error(`Không thể chấm bài: ${chkErr.message}`);
     if (!updated?.length) throw new Error('Bài này đã được chấm trước đó.');
 
@@ -383,22 +441,17 @@ export async function approveCheckin(
         throw err;
       }
 
-      const updatedSpot = next.photoGrid.find((s) => s.id === spot.id);
-      const { error: spotErr } = await supabase
-        .from('bonding_photo_spots')
-        .update({ completed_by_teams: updatedSpot?.completedByTeams ?? [] })
-        .eq('id', spot.id);
-      if (spotErr) console.warn('completed_by_teams:', spotErr.message);
+      await setTeamCompleted(spot.id, checkin.teamId, true);
     }
   } else {
     persistLocalOverride(next);
   }
 
   return next;
-}
+});
 
 /** Hủy kết quả chấm (bấm nhầm trên sân khấu): trả bài về "chờ chấm" và trừ lại điểm. */
-export async function revertCheckin(
+export const revertCheckin = inTurn(async function (
   currentData: GameData,
   checkin: CheckinItem
 ): Promise<GameData> {
@@ -425,14 +478,9 @@ export async function revertCheckin(
     if (!data?.length) throw new Error('Bài này vừa được thay đổi, hãy tải lại.');
 
     if (points > 0) {
-      const completed = (spot?.completedByTeams ?? []).filter((id) => id !== checkin.teamId);
       try {
         await addTeamScore(checkin.teamId, -points);
-        const { error: spotErr } = await supabase
-          .from('bonding_photo_spots')
-          .update({ completed_by_teams: completed })
-          .eq('id', checkin.spotId);
-        if (spotErr) console.warn('completed_by_teams:', spotErr.message);
+        await setTeamCompleted(checkin.spotId, checkin.teamId, false);
       } catch (err) {
         await supabase
           .from('bonding_checkins')
@@ -446,4 +494,4 @@ export async function revertCheckin(
   }
 
   return next;
-}
+});

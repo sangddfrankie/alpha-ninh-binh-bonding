@@ -183,7 +183,14 @@ create policy "Staff create own bonding checkins"
     and status = 'pending'
     and bonus_points = 0
     and (public.is_staff() or public.is_bonding_admin())
+    and exists (
+      select 1 from public.bonding_photo_spots s
+      where s.id = spot_id and s.status <> 'locked'
+    )
   );
+
+create unique index if not exists bonding_checkins_one_approved
+  on public.bonding_checkins (team_id, spot_id) where status = 'approved';
 
 drop policy if exists "Admins manage bonding checkins" on public.bonding_checkins;
 create policy "Admins manage bonding checkins"

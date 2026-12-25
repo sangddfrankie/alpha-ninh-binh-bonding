@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Database,
@@ -45,6 +45,17 @@ export function AdminDrawer({
       return true;
     });
   }, [data.checkins, statusFilter, spotFilter]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (zoomPhotoUrl) setZoomPhotoUrl(null);
+      else onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, zoomPhotoUrl, onClose]);
 
   if (!open) return null;
 
@@ -136,7 +147,10 @@ export function AdminDrawer({
         </div>
 
         {toast && (
-          <div className="rounded-xl bg-[#2D4F3E] text-white text-xs px-3.5 py-2.5 font-medium">
+          <div
+            role="status"
+            className="sticky top-0 z-10 shrink-0 rounded-xl bg-[#2D4F3E] text-white text-xs px-3.5 py-2.5 font-medium shadow-lg"
+          >
             {toast}
           </div>
         )}

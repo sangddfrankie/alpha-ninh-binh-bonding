@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { uploadTeamSpotPhoto } from '../lib/imageUpload';
+import { ensureSpotOpen } from '../services/gameRepository';
 import type { CheckinItem, PhotoSpot, PhotoSpotStatus, StaffProfile, Team } from '../types/game';
 
 interface PhotoGridSectionProps {
@@ -59,9 +60,9 @@ function loadDecodedIds(email: string): number[] {
 }
 
 /** Không tự chọn bừa đội 1: chỉ điền sẵn khi đã lưu hoặc tên khớp danh sách đội. */
-function loadDefaultTeam(teams: Team[], fullName: string): string {
+function loadDefaultTeam(teams: Team[], email: string, fullName: string): string {
   try {
-    const saved = localStorage.getItem(SAVED_TEAM_KEY);
+    const saved = localStorage.getItem(`${SAVED_TEAM_KEY}:${email}`);
     if (saved && teams.some((t) => t.id === saved)) return saved;
   } catch {
     // ignore
@@ -86,7 +87,7 @@ export function PhotoGridSection({
   const [decodedIds, setDecodedIds] = useState<number[]>(() => loadDecodedIds(user.email));
   const [wrongOptionIdx, setWrongOptionIdx] = useState<number | null>(null);
 
-  const [teamId, setTeamId] = useState<string>(() => loadDefaultTeam(teams, user.fullName));
+  const [teamId, setTeamId] = useState<string>(() => loadDefaultTeam(teams, user.email, user.fullName));
   const [note, setNote] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
@@ -107,7 +108,19 @@ export function PhotoGridSection({
     if (!submitting) setSelectedSpotId(null);
   }
 
+  const teamEntries = spotSubmissions.filter((c) => c.teamId === teamId && c.status !== 'rejected');
+  const teamApproved = teamEntries.some((c) => c.status === 'approved');
+
   const modalOpen = selectedSpotId !== null;
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) setSelectedSpotId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen, submitting]);
+
   useEffect(() => {
     document.body.style.overflow = modalOpen ? 'hidden' : '';
     return () => {
@@ -118,7 +131,7 @@ export function PhotoGridSection({
   function handleSelectTeam(nextTeamId: string) {
     setTeamId(nextTeamId);
     try {
-      localStorage.setItem(SAVED_TEAM_KEY, nextTeamId);
+      localStorage.setItem(`${SAVED_TEAM_KEY}:${user.email}`, nextTeamId);
     } catch {
       // ignore
     }
@@ -178,6 +191,7 @@ export function PhotoGridSection({
     setSubmitting(true);
     setFeedback(null);
     try {
+      if (dataSource === 'supabase') await ensureSpotOpen(selectedSpot.id);
       const uploadedUrl = await uploadTeamSpotPhoto(
         selectedFile,
         teamId,
@@ -223,7 +237,7 @@ export function PhotoGridSection({
 
       <p className="text-xs text-[#5E6E66] mb-3.5 leading-relaxed">
         Quan sát ảnh thực tế, <strong>giải mã tọa độ</strong> và <strong>tự tải ảnh đội lên ngay trên web</strong>.
-        Mọi bài nộp sẽ được lưu tự động để Admin chấm & chiếu trực tiếp vào <strong>tối Gala 26/12</strong>!{' '}
+        Ô #4 và #5 là chủ đề tự do, chụp ở đâu cũng được. Mọi bài nộp sẽ được lưu tự động để Admin chấm & chiếu trực tiếp vào <strong>tối Gala 26/12</strong>!{' '}
         <span className="font-semibold text-[#9C611F]">★ Ô số 8 là ô đặc biệt.</span>
       </p>
 
@@ -322,10 +336,13 @@ export function PhotoGridSection({
         >
           <div
             className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedSpot.title}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Large real photo preview */}
-            <div className="relative aspect-[4/3] bg-[#1E3329] shrink-0">
+            <div className="relative h-[32dvh] sm:h-64 bg-[#1E3329] shrink-0">
               <img
                 src={selectedSpot.imageUrl}
                 alt={`Tọa độ bí ẩn #${selectedSpot.id}`}
@@ -468,6 +485,14 @@ export function PhotoGridSection({
                     ))}
                   </select>
 
+                  {teamEntries.length > 0 && (
+                    <div className="rounded-xl bg-[#FDF3E3] border border-[#E9D7BA] px-3 py-2 text-xs font-medium text-[#7D531B]">
+                      {teamApproved
+                        ? 'Đội này đã nộp ảnh ở ô này và đã được chấm ĐÚNG, không cần nộp lại.'
+                        : 'Đội này đã nộp ảnh ở ô này. Nộp tiếp thì Gala sẽ chiếu ảnh mới nhất.'}
+                    </div>
+                  )}
+
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -513,6 +538,7 @@ export function PhotoGridSection({
                   <input
                     type="text"
                     value={note}
+                    maxLength={120}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Caption vui cho bức ảnh (tùy chọn)..."
                     className="w-full rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2 text-xs text-[#1F2D27]"
@@ -520,6 +546,7 @@ export function PhotoGridSection({
 
                   {feedback && (
                     <div
+                      role={feedback.type === 'err' ? 'alert' : 'status'}
                       className={`text-xs rounded-xl px-3 py-2.5 font-medium ${
                         feedback.type === 'ok'
                           ? 'bg-[#EAF2EE] text-[#1E4735]'

@@ -6,6 +6,7 @@ interface GalaShowProps {
   data: GameData;
   onClose: () => void;
   onGrade: (checkin: CheckinItem, approve: boolean, bonusPoints?: number) => Promise<void>;
+  onRevert: (checkin: CheckinItem) => Promise<void>;
 }
 
 /** Mỗi đội 1 ảnh cho mỗi ô: ưu tiên bài đã chấm đúng, sau đó bài mới nhất chưa bị loại. */
@@ -25,7 +26,7 @@ function pickSubmissions(data: GameData, spot: PhotoSpot): Map<string, CheckinIt
  * Màn trình chiếu đêm Gala (máy chiếu 16:9).
  * Phím: → / Space / Enter = tiếp, ← = lùi, F = toàn màn hình, Esc = đóng.
  */
-export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
+export function GalaShow({ data, onClose, onGrade, onRevert }: GalaShowProps) {
   const spots = data.photoGrid;
   const lastSlide = spots.length + 1; // 0 = mở màn, 1..9 = từng ô, cuối = xếp hạng
   const [slide, setSlide] = useState(0);
@@ -66,6 +67,10 @@ export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Đang chọn nút chấm bằng bàn phím thì Enter/Space là bấm nút đó, không chuyển slide.
+      const onGradeButton = (e.target as HTMLElement).closest?.('[data-grade]');
+      if (onGradeButton && (e.key === 'Enter' || e.key === ' ')) return;
       if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) {
         e.preventDefault();
         forward();
@@ -150,7 +155,7 @@ export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
                     } ${sub?.status === 'rejected' ? 'opacity-50' : ''}`}
                   >
                     <div
-                      className="px-3 py-[0.8vh] text-[2vh] font-extrabold truncate"
+                      className="px-3 py-[0.8vh] text-[1.8vh] leading-tight font-extrabold"
                       style={{ backgroundColor: team.colorHex }}
                     >
                       {team.name}
@@ -172,21 +177,28 @@ export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
                         {sub.note && <div className="truncate italic mb-1">“{sub.note}”</div>}
                         {sub.status === 'pending' ? (
                           <div className="flex gap-1.5">
-                            <button type="button" disabled={busy} onClick={() => grade(sub, true)} className={`${gradeButton} bg-[#2F7D55]`}>
+                            <button type="button" disabled={busy} onClick={() => grade(sub, true)} data-grade className={`${gradeButton} bg-[#2F7D55]`}>
                               Đúng
                             </button>
-                            <button type="button" disabled={busy} onClick={() => grade(sub, true, 50)} className={`${gradeButton} bg-[#D98E3A]`}>
+                            <button type="button" disabled={busy} onClick={() => grade(sub, true, 50)} data-grade className={`${gradeButton} bg-[#D98E3A]`}>
                               +50 đẹp
                             </button>
-                            <button type="button" disabled={busy} onClick={() => grade(sub, false)} className={`${gradeButton} bg-[#9E3B1E]`}>
+                            <button type="button" disabled={busy} onClick={() => grade(sub, false)} data-grade className={`${gradeButton} bg-[#9E3B1E]`}>
                               Sai
                             </button>
                           </div>
                         ) : (
-                          <div className="text-center font-bold py-[0.8vh]">
+                          <div className="flex items-center justify-center gap-2 font-bold py-[0.8vh]">
                             {sub.status === 'approved'
                               ? `✓ Đúng · +${spot.points + sub.bonusPoints}đ`
                               : '✕ Chưa đạt'}
+                            <button
+                              type="button"
+                              onClick={() => void onRevert(sub)}
+                              className="underline font-semibold text-white/70 cursor-pointer"
+                            >
+                              Chấm lại
+                            </button>
                           </div>
                         )}
                       </div>
@@ -221,7 +233,7 @@ export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
                   <span className="w-[8vh]">
                     {!visible
                       ? '?'
-                      : ((team.score > 0 && ['🥇', '🥈', '🥉'][place - 1]) || `#${place}`)}
+                      : ((team.score > 0 && ['🥇', '🥈', '🥉'][place - 1]) || (team.score > 0 ? `#${place}` : '–'))}
                   </span>
                   <span className="flex-1 truncate">{visible ? team.name : '• • •'}</span>
                   <span className="tabular-nums">{visible ? `${team.score} đ` : ''}</span>

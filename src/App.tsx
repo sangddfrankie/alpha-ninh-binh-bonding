@@ -87,9 +87,11 @@ export default function App() {
       // Bỏ kết quả cũ về muộn để không ghi đè số liệu mới.
       if (seq === fetchSeq.current) setGameData(data);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Không tải được dữ liệu.');
+      if (seq === fetchSeq.current) {
+        setLoadError(err instanceof Error ? err.message : 'Không tải được dữ liệu.');
+      }
     } finally {
-      setLoadingData(false);
+      if (seq === fetchSeq.current) setLoadingData(false);
     }
   }, []);
 
@@ -124,6 +126,23 @@ export default function App() {
     });
     return () => data.subscription.unsubscribe();
   }, [isDemo]);
+
+  // Thanh điều hướng dưới sáng đúng mục đang xem khi vuốt tay.
+  const hasData = gameData !== null;
+  useEffect(() => {
+    if (!hasData) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setActiveNav(entry.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    for (const id of ['photo-grid', 'leaderboard', 'prizes']) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [hasData]);
 
   function handleJumpTo(id: string) {
     setActiveNav(id);
@@ -212,6 +231,14 @@ export default function App() {
     }
   }
 
+  async function handleRevert(checkin: CheckinItem) {
+    if (!gameData) return;
+    const team = gameData.teams.find((t) => t.id === checkin.teamId)?.name || checkin.teamId;
+    const question = `Chấm lại bài của ${team} ở ô #${checkin.spotId}? Điểm đã cộng cho bài này sẽ bị trừ.`;
+    if (!window.confirm(question)) return;
+    await runAdminAction(() => revertCheckin(gameData, checkin));
+  }
+
   const pendingCount = gameData.checkins.filter((c) => c.status === 'pending').length;
 
   return (
@@ -238,7 +265,7 @@ export default function App() {
               type="button"
               onClick={() => void fetchAll(isDemo)}
               disabled={loadingData}
-              className="w-8 h-8 rounded-xl border border-[#E2DBD0] bg-white text-[#4E6057] hover:text-[#2D4F3E] flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-xl border border-[#E2DBD0] bg-white text-[#4E6057] hover:text-[#2D4F3E] flex items-center justify-center cursor-pointer"
               title="Làm mới dữ liệu"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
@@ -248,7 +275,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowOpen(true)}
-                className="hidden sm:flex px-2.5 h-8 rounded-xl bg-[#2D4F3E] text-white text-xs font-bold items-center gap-1 cursor-pointer"
+                className="hidden sm:flex px-2.5 h-9 rounded-xl bg-[#2D4F3E] text-white text-xs font-bold items-center gap-1 cursor-pointer"
                 title="Trình chiếu đêm Gala"
               >
                 <MonitorPlay className="w-3.5 h-3.5" />
@@ -260,7 +287,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAdminOpen(true)}
-                className="relative px-2.5 h-8 rounded-xl bg-[#FDF3E3] border border-[#E6CFA8] text-[#8A5A19] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="relative px-2.5 h-9 rounded-xl bg-[#FDF3E3] border border-[#E6CFA8] text-[#8A5A19] text-xs font-bold flex items-center gap-1 cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Chấm Gala</span>
@@ -275,7 +302,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="w-8 h-8 rounded-xl border border-[#E2DBD0] bg-white text-[#6E7D75] hover:text-[#9E3B1E] flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-xl border border-[#E2DBD0] bg-white text-[#6E7D75] hover:text-[#9E3B1E] flex items-center justify-center cursor-pointer"
               title="Đăng xuất"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -326,9 +353,10 @@ export default function App() {
           onSubmitCheckin={async (spotId, teamId, photoUrl, note) => {
             const next = await submitSpotCheckin(gameData, user, spotId, teamId, photoUrl, note);
             // Ghép bài mới vào dữ liệu hiện tại (có thể đã được làm mới trong lúc tải ảnh).
+            const added = next.checkins[0];
             setGameData((current) =>
               current && next.source === 'supabase'
-                ? { ...current, checkins: [next.checkins[0], ...current.checkins] }
+                ? { ...current, checkins: [added, ...current.checkins.filter((c) => c.id !== added.id)] }
                 : next
             );
           }}
@@ -414,12 +442,17 @@ export default function App() {
         onClose={() => setAdminOpen(false)}
         data={gameData}
         onApproveCheckin={handleGrade}
-        onRevertCheckin={(checkin) => runAdminAction(() => revertCheckin(gameData, checkin))}
+        onRevertCheckin={handleRevert}
         onReload={() => fetchAll(isDemo)}
       />
 
       {showOpen && user.role === 'admin' && (
-        <GalaShow data={gameData} onClose={() => setShowOpen(false)} onGrade={handleGrade} />
+        <GalaShow
+          data={gameData}
+          onClose={() => setShowOpen(false)}
+          onGrade={handleGrade}
+          onRevert={handleRevert}
+        />
       )}
     </div>
   );
