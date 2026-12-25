@@ -36,7 +36,12 @@ export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
 
   const ranking = [...data.teams].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const spot = slide >= 1 && slide <= spots.length ? spots[slide - 1] : null;
-  const pendingTotal = data.checkins.filter((c) => c.status === 'pending').length;
+  // Chỉ đếm bài đang hiện trên màn chiếu; bài cũ bị nộp đè không làm lệch thông báo.
+  const pendingTotal = spots.reduce(
+    (sum, s) =>
+      sum + [...pickSubmissions(data, s).values()].filter((c) => c.status === 'pending').length,
+    0
+  );
 
   const goTo = useCallback((next: number) => {
     setSlide(next);
@@ -210,11 +215,13 @@ export function GalaShow({ data, onClose, onGrade }: GalaShowProps) {
                 <div
                   key={team.id}
                   className={`flex-1 min-h-0 flex items-center gap-4 rounded-2xl px-6 text-[3.5vh] font-extrabold ${
-                    visible && place === 1 ? 'bg-[#D98E3A]' : 'bg-white/10'
+                    visible && place === 1 && team.score > 0 ? 'bg-[#D98E3A]' : 'bg-white/10'
                   }`}
                 >
                   <span className="w-[8vh]">
-                    {visible ? (['🥇', '🥈', '🥉'][place - 1] ?? `#${place}`) : '?'}
+                    {!visible
+                      ? '?'
+                      : ((team.score > 0 && ['🥇', '🥈', '🥉'][place - 1]) || `#${place}`)}
                   </span>
                   <span className="flex-1 truncate">{visible ? team.name : '• • •'}</span>
                   <span className="tabular-nums">{visible ? `${team.score} đ` : ''}</span>

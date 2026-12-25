@@ -425,8 +425,14 @@ export async function revertCheckin(
     if (!data?.length) throw new Error('Bài này vừa được thay đổi, hãy tải lại.');
 
     if (points > 0) {
+      const completed = (spot?.completedByTeams ?? []).filter((id) => id !== checkin.teamId);
       try {
         await addTeamScore(checkin.teamId, -points);
+        const { error: spotErr } = await supabase
+          .from('bonding_photo_spots')
+          .update({ completed_by_teams: completed })
+          .eq('id', checkin.spotId);
+        if (spotErr) console.warn('completed_by_teams:', spotErr.message);
       } catch (err) {
         await supabase
           .from('bonding_checkins')
