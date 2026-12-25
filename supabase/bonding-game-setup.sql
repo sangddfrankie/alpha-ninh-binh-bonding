@@ -242,6 +242,26 @@ values (
 )
 on conflict (event_key) do nothing;
 
+insert into public.bonding_photo_spots (id, title, subtitle, secret_location, image_url, points, hint, status, is_special_slot) values
+  (1, 'Ô #01 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Chùa Bái Đính — Hành lang La Hán (Sáng 26/12)', './images/spot-1.jpg', 100, 'Cả đội xếp hàng dọc theo chiều sâu khung hình, tạo dáng chữ A (Alpha) thật đều và nhẹ nhàng.', 'open', false),
+  (2, 'Ô #02 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Chùa Bái Đính — Bảo Tháp cao tầng (Sáng 26/12)', './images/spot-2.jpg', 100, 'Chụp góc từ dưới lên (low-angle) để bắt trọn cả đội cùng đỉnh kiến trúc nhiều tầng phía sau.', 'open', false),
+  (3, 'Ô #03 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Nhà hàng Ba Cửa — Bữa trưa đặc sản Dê núi & Cơm cháy (11:45 – 13:30)', './images/spot-3.jpg', 100, 'Cả đội cùng nâng món ăn đặc trưng trên bàn và biểu cảm "wow" đậm chất review ẩm thực.', 'open', false),
+  (4, 'Ô #04 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Tuyệt Tịnh Cốc (Động Am Tiên) — Góc lòng hồ ngọc bích (13:45 – 15:15)', './images/spot-4.jpg', 100, 'Chụp ảnh góc nghiêng nghệ thuật toàn đội bên bờ đá, lấy trọn sắc xanh của núi và mặt nước phía sau.', 'open', false),
+  (5, 'Ô #05 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Tuyệt Tịnh Cốc (Động Am Tiên) — Bức tường thành đá cổ rêu phong (13:45 – 15:15)', './images/spot-5.jpg', 120, 'Tái hiện dáng đi "editorial" cổ trang hoặc bước đi đồng bộ của cả đội trước bức tường đá cổ.', 'open', false),
+  (6, 'Ô #06 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Hang Múa — Khu hồ sen & đường dạo gỗ dưới chân núi (15:30 – 17:15)', './images/spot-6.jpg', 100, 'Cả đội xếp theo thứ tự chiều cao tăng dần nhìn về phía dãy núi đá vôi cực chill.', 'open', false),
+  (7, 'Ô #07 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Hang Múa — Con đường gần 500 bậc đá uốn lượn (15:30 – 17:15)', './images/spot-7.jpg', 120, 'Chụp ảnh nhìn từ trên xuống hoặc từ dưới lên trên những bậc đá uốn lượn, giơ cao 1 vật màu xanh.', 'open', false),
+  (8, 'Ô #08 · Điểm Chốt Đặc Biệt ★', 'Giữ nguyên theo cấu trúc BTC', 'Đỉnh Ngọa Long (Hang Múa) — Tượng Rồng Đá ngắm toàn cảnh (Ô 8 Đặc biệt)', './images/spot-8.jpg', 150, 'Ô số 8 đặc biệt đã chốt — ảnh chinh phục điểm cao nhất trong ánh nắng chiều.', 'open', true),
+  (9, 'Ô #09 · Tọa độ bí ẩn', 'Quan sát ảnh thực tế & tự tìm vị trí', 'Hoàng hôn Ninh Bình / Khuôn viên Villa trước giờ Gala (17:30 – 19:00)', './images/spot-9.jpg', 120, 'Chụp 1 khoảnh khắc hoàng hôn ngược sáng (silhouette) hoặc nụ cười tự nhiên nhất của cả đội trước giờ Gala.', 'open', false)
+on conflict (id) do update set
+  title = excluded.title,
+  subtitle = excluded.subtitle,
+  secret_location = excluded.secret_location,
+  image_url = excluded.image_url,
+  points = excluded.points,
+  hint = excluded.hint,
+  status = excluded.status,
+  is_special_slot = excluded.is_special_slot;
+
 insert into public.bonding_teams (id, name, color_hex, score, members, sort_order) values
   ('team-1', 'Đội 1 · Phòng C101 + C103', '#2D4F3E', 0, '["Nguyễn Lê Mai Phương (C101 · TA NTL)", "Vũ Thị Vân Dung (C101 · TA NTL)", "Nguyễn Thị Vui (C103 · TA ML)", "Hoàng Thị Phương Thảo (C103 · TA ML)", "Lưu Thị Vân Anh (C103 · TA ML)"]'::jsonb, 1),
   ('team-2', 'Đội 2 · Phòng C102 + C201', '#3E6B56', 0, '["Đào Nhật Ánh (C102 · TA ML)", "Hồ Cẩm Tú (C102 · TA ML)", "Nguyễn Phương Thảo (C102 · TA ML)", "Đặng Ngọc Dũng (C201 · Toán ML)", "Trần Như Đức (C201 · TA ML)"]'::jsonb, 2),

@@ -33,6 +33,7 @@ interface PhotoGridSectionProps {
 
 const DECODED_STORAGE_KEY = 'alpha_bonding_decoded_spots_v1';
 const SAVED_TEAM_KEY = 'alpha_bonding_selected_team_v1';
+const RESET_MARKER_NGOCANH = 'alpha_bonding_reset_ngocanh_20261225';
 
 const STATUS_META: Record<PhotoSpotStatus, { label: string; badgeClass: string }> = {
   locked: { label: 'Chưa mở', badgeClass: 'bg-black/60 text-white/90' },
@@ -40,8 +41,13 @@ const STATUS_META: Record<PhotoSpotStatus, { label: string; badgeClass: string }
   completed: { label: 'Hoàn thành', badgeClass: 'bg-[#C88A3B] text-white' },
 };
 
-function loadDecodedIds(): number[] {
+function loadDecodedIds(email: string): number[] {
   try {
+    if (email.toLowerCase().includes('ngocanhdamalpha') && !localStorage.getItem(RESET_MARKER_NGOCANH)) {
+      localStorage.removeItem(DECODED_STORAGE_KEY);
+      localStorage.setItem(RESET_MARKER_NGOCANH, '1');
+      return [];
+    }
     const raw = localStorage.getItem(DECODED_STORAGE_KEY);
     return raw ? (JSON.parse(raw) as number[]) : [];
   } catch {
@@ -69,7 +75,7 @@ export function PhotoGridSection({
   onAdminChangeStatus,
 }: PhotoGridSectionProps) {
   const [selectedSpotId, setSelectedSpotId] = useState<number | null>(null);
-  const [decodedIds, setDecodedIds] = useState<number[]>(() => loadDecodedIds());
+  const [decodedIds, setDecodedIds] = useState<number[]>(() => loadDecodedIds(user.email));
   const [wrongOptionIdx, setWrongOptionIdx] = useState<number | null>(null);
 
   const [teamId, setTeamId] = useState<string>(() => loadDefaultTeam(teams));
@@ -100,7 +106,10 @@ export function PhotoGridSection({
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
+    const looksLikeImage =
+      file.type.startsWith('image/') ||
+      /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+    if (!looksLikeImage) {
       setFeedback({ type: 'err', text: 'Vui lòng chọn tệp ảnh (JPG, PNG, WEBP).' });
       return;
     }

@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 const BUCKET_NAME = 'bonding-photos';
 const MAX_DIMENSION = 1280;
 const JPEG_QUALITY = 0.78;
+const MAX_RAW_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
 
 /**
  * Nén ảnh trực tiếp trên trình duyệt điện thoại (max 1280px, JPEG 78%)
@@ -14,7 +15,7 @@ export async function compressImageFile(file: File): Promise<{ blob: Blob; dataU
     reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh đã chọn.'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('Tệp không phải định dạng ảnh hợp lệ.'));
+      img.onerror = () => reject(new Error('Tệp ảnh không tương thích để nén trên trình duyệt.'));
       img.onload = () => {
         let { width, height } = img;
         if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
@@ -58,7 +59,7 @@ export async function compressImageFile(file: File): Promise<{ blob: Blob; dataU
 
 /**
  * Tải ảnh đã nén lên Supabase Storage (`bonding-photos`).
- * Nếu đang ở chế độ Demo / chưa chạy SQL Storage -> fallback êm ái về dataUrl local.
+ * Nếu trình duyệt mobile không nén được (ví dụ HEIC), tự fallback tải file gốc nếu <= 5MB.
  */
 export async function uploadTeamSpotPhoto(
   file: File,
@@ -66,15 +67,39 @@ export async function uploadTeamSpotPhoto(
   spotId: number,
   useSupabase: boolean
 ): Promise<string> {
-  const { blob, dataUrl } = await compressImageFile(file);
+  let uploadBlob: Blob = file;
+  let contentType = file.type || 'image/jpeg';
+  let ext = 'jpg';
+  let fallbackDataUrl = '';
 
-  if (!useSupabase || !supabase) {
-    return dataUrl;
+  try {
+    const compressed = await compressImageFile(file);
+    uploadBlob = compressed.blob;
+    contentType = 'image/jpeg';
+    ext = 'jpg';
+    fallbackDataUrl = compressed.dataUrl;
+  } catch {
+    // Fallback sang file gốc nếu <= 5MB
+    if (file.size > MAX_RAW_UPLOAD_BYTES) {
+      throw new Error('Ảnh quá lớn (>5MB) và trình duyệt không nén được. Vui lòng chọn ảnh nhẹ hơn hoặc chụp lại.');
+    }
+    ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    if (!['jpg', 'jpeg', 'png', 'webp'].includes(ext)) ext = 'jpg';
   }
 
-  const fileName = `${teamId}/spot-${spotId}-${Date.now()}.jpg`;
-  const { error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, blob, {
-    contentType: 'image/jpeg',
+  if (!useSupabase || !supabase) {
+    if (fallbackDataUrl) return fallbackDataUrl;
+    return await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = () => reject(new Error('Không thể đọc ảnh.'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  const fileName = `${teamId}/spot-${spotId}-${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, uploadBlob, {
+    contentType,
     cacheControl: '31536000',
     upsert: false,
   });
