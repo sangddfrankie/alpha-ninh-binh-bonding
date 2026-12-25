@@ -178,7 +178,12 @@ create policy "Staff read bonding checkins"
 drop policy if exists "Staff create own bonding checkins" on public.bonding_checkins;
 create policy "Staff create own bonding checkins"
   on public.bonding_checkins for insert
-  with check (auth.uid() = user_id and (public.is_staff() or public.is_bonding_admin()));
+  with check (
+    auth.uid() = user_id
+    and status = 'pending'
+    and bonus_points = 0
+    and (public.is_staff() or public.is_bonding_admin())
+  );
 
 drop policy if exists "Admins manage bonding checkins" on public.bonding_checkins;
 create policy "Admins manage bonding checkins"
@@ -259,7 +264,6 @@ on conflict (id) do update set
   image_url = excluded.image_url,
   points = excluded.points,
   hint = excluded.hint,
-  status = excluded.status,
   is_special_slot = excluded.is_special_slot;
 
 insert into public.bonding_teams (id, name, color_hex, score, members, sort_order) values

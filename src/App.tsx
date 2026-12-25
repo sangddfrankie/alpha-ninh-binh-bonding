@@ -50,6 +50,7 @@ export default function App() {
   const [loadingData, setLoadingData] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('photo-grid');
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -69,9 +70,12 @@ export default function App() {
 
   const fetchAll = useCallback(async (demoFlag: boolean) => {
     setLoadingData(true);
+    setLoadError('');
     try {
       const data = await loadGameData(demoFlag);
       setGameData(data);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Không tải được dữ liệu.');
     } finally {
       setLoadingData(false);
     }
@@ -119,10 +123,30 @@ export default function App() {
 
   if (!gameData) {
     return (
-      <div className="min-h-dvh bg-[#FAF8F4] flex items-center justify-center text-sm text-[#4E6459]">
-        Đang tải dữ liệu Ninh Bình Bonding 2026...
+      <div className="min-h-dvh bg-[#FAF8F4] flex flex-col items-center justify-center gap-3 px-6 text-center text-sm text-[#4E6459]">
+        {loadError || 'Đang tải dữ liệu Ninh Bình Bonding 2026...'}
+        {loadError && (
+          <button
+            type="button"
+            onClick={() => void fetchAll(isDemo)}
+            className="rounded-xl bg-[#2D4F3E] text-white font-semibold px-4 py-2 cursor-pointer"
+          >
+            Thử lại
+          </button>
+        )}
       </div>
     );
+  }
+
+  /** Thao tác admin: báo lỗi rõ ràng và luôn tải lại số liệu mới nhất từ máy chủ. */
+  async function runAdminAction(action: () => Promise<GameData>) {
+    try {
+      setGameData(await action());
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Thao tác không thành công.');
+    } finally {
+      await fetchAll(isDemo);
+    }
   }
 
   const pendingCount = gameData.checkins.filter((c) => c.status === 'pending').length;
@@ -187,6 +211,15 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-2xl mx-auto px-4 pt-4 space-y-8">
+        {(loadError || gameData.source === 'local') && (
+          <div
+            role="alert"
+            className="rounded-2xl bg-[#FDF2EE] border border-[#F2C7B8] px-3.5 py-2.5 text-xs font-semibold text-[#9E3B1E]"
+          >
+            {loadError || 'Chế độ xem thử: ảnh và điểm chỉ lưu trên máy này, BTC không nhận được.'}
+          </div>
+        )}
+
         {/* Hero & Countdown */}
         <CountdownBanner event={gameData.event} onJumpTo={handleJumpTo} />
 
@@ -219,10 +252,9 @@ export default function App() {
             const next = await submitSpotCheckin(gameData, user, spotId, teamId, photoUrl, note);
             setGameData(next);
           }}
-          onAdminChangeStatus={async (spotId: number, status: PhotoSpotStatus) => {
-            const next = await updatePhotoSpotStatus(gameData, spotId, status);
-            setGameData(next);
-          }}
+          onAdminChangeStatus={(spotId: number, status: PhotoSpotStatus) =>
+            runAdminAction(() => updatePhotoSpotStatus(gameData, spotId, status))
+          }
         />
 
         {/* Leaderboard & Teams */}
@@ -230,10 +262,9 @@ export default function App() {
           teams={gameData.teams}
           lateArrivals={gameData.lateArrivals}
           user={user}
-          onAdminUpdateScore={async (teamId, delta) => {
-            const next = await updateTeamScore(gameData, teamId, delta);
-            setGameData(next);
-          }}
+          onAdminUpdateScore={(teamId, delta) =>
+            runAdminAction(() => updateTeamScore(gameData, teamId, delta))
+          }
         />
 
         {/* Prizes (< 1,000,000 VND) */}
@@ -303,8 +334,12 @@ export default function App() {
         onClose={() => setAdminOpen(false)}
         data={gameData}
         onApproveCheckin={async (checkin: CheckinItem, approve: boolean, bonusPoints = 0) => {
-          const next = await approveCheckin(gameData, checkin, approve, bonusPoints);
-          setGameData(next);
+          // Lỗi được AdminDrawer hiển thị; luôn tải lại để thấy số liệu mới nhất.
+          try {
+            setGameData(await approveCheckin(gameData, checkin, approve, bonusPoints));
+          } finally {
+            await fetchAll(isDemo);
+          }
         }}
         onReload={() => fetchAll(isDemo)}
       />

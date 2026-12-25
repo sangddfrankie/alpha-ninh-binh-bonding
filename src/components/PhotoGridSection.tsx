@@ -35,6 +35,9 @@ const DECODED_STORAGE_KEY = 'alpha_bonding_decoded_spots_v1';
 const SAVED_TEAM_KEY = 'alpha_bonding_selected_team_v1';
 const RESET_MARKER_NGOCANH = 'alpha_bonding_reset_ngocanh_20261225';
 
+/** Xoay thứ tự đáp án theo từng ô, vì trong dữ liệu đáp án đúng luôn đứng đầu. */
+const OPTION_OFFSETS = [1, 0, 2, 2, 1, 0, 1, 2, 0];
+
 const STATUS_META: Record<PhotoSpotStatus, { label: string; badgeClass: string }> = {
   locked: { label: 'Chưa mở', badgeClass: 'bg-black/60 text-white/90' },
   open: { label: 'Đang mở', badgeClass: 'bg-[#2D4F3E]/90 text-white' },
@@ -164,7 +167,10 @@ export function PhotoGridSection({
       setNote('');
       setFeedback({
         type: 'ok',
-        text: 'Đã tải ảnh lên thành công! Bài nộp đã được lưu để Admin chấm trực tiếp vào tối Gala 26/12.',
+        text:
+          dataSource === 'supabase'
+            ? 'Đã tải ảnh lên thành công! Bài nộp đã được lưu để Admin chấm trực tiếp vào tối Gala 26/12.'
+            : 'Xem thử: ảnh chỉ lưu trên máy này, BTC KHÔNG nhận được. Hãy đăng nhập để nộp thật.',
       });
     } catch (err) {
       setFeedback({
@@ -379,9 +385,12 @@ export function PhotoGridSection({
                         {selectedSpot.decoderGame.question}
                       </p>
                       <div className="space-y-1.5">
-                        {selectedSpot.decoderGame.options.map((opt, idx) => (
+                        {selectedSpot.decoderGame.options.map((_, position, options) => {
+                          const idx =
+                            (position + OPTION_OFFSETS[selectedSpot.id - 1]) % options.length;
+                          return (
                           <button
-                            key={opt}
+                            key={options[idx]}
                             type="button"
                             onClick={() => handleAnswerDecoder(selectedSpot, idx)}
                             className={`w-full text-left rounded-xl px-3 py-2 text-xs font-medium border transition cursor-pointer ${
@@ -390,9 +399,10 @@ export function PhotoGridSection({
                                 : 'bg-white border-[#E4D9C7] hover:border-[#C88A3B] text-[#2A3C34]'
                             }`}
                           >
-                            {String.fromCharCode(65 + idx)}. {opt}
+                            {String.fromCharCode(65 + position)}. {options[idx]}
                           </button>
-                        ))}
+                          );
+                        })}
                       </div>
                       {wrongOptionIdx !== null && (
                         <p className="text-[11px] text-[#9E3B1E]">

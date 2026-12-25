@@ -4,17 +4,15 @@ Web app **Mobile-First** cho chương trình Bonding Ninh Bình (25–27/12/2026
 
 ## Tính năng chính
 - **Phân quyền đồng bộ Alpha Academy Supabase:**
-  - `admin` (BTC): Cộng/trừ điểm đội, duyệt check-in ảnh, đổi trạng thái 9 ô ảnh, mở/khóa nhiệm vụ ẩn, cập nhật link Zalo, xuất `data.json`.
-  - `teacher` / `manager` (Nhân sự): Xem 9 ô ảnh, gửi check-in, xem nhiệm vụ ẩn đã mở, chơi `/grill-me`, tra cứu đội & bảng xếp hạng.
-  - `parent` hoặc tài khoản chưa cấp quyền: Không được truy cập.
-- **Lưới 3x3 Photo Scavenger Hunt:** 9 ô ảnh vị trí (giữ nguyên cấu trúc **Ô số 8 đặc biệt**), modal xem ảnh lớn, gợi ý chụp & nộp qua Zalo.
-- **Nhiệm vụ ẩn (Secret Missions):** Thẻ khóa/mở theo khung giờ lịch trình 25–26/12.
-- **Góc tương tác `/grill-me`:** Rút câu hỏi ngẫu nhiên theo bối cảnh (Trên xe / Lúc ăn uống / Sân khấu Gala).
-- **Bảng xếp hạng & tìm đội trong 3 giây:** Tìm kiếm không dấu theo tên nhân sự hoặc cơ sở (`CS1`, `CS2`...).
+  - Admin BTC (`sangddfrankie@gmail.com`): chấm ảnh tại Gala, cộng/trừ điểm đội, đổi trạng thái 9 ô, xuất `data.json`.
+  - `admin` / `manager` / `teacher` (Nhân sự): giải mã 9 tọa độ, nộp ảnh đội, xem bảng xếp hạng.
+  - `parent` hoặc tài khoản chưa cấp quyền: không được truy cập.
+- **Lưới 3x3 Photo Scavenger Hunt:** ảnh được nén trên máy rồi tải thẳng lên Supabase Storage.
+- **Bảng xếp hạng & tìm đội:** tìm không dấu theo tên hoặc tổ.
 
 ## Kích hoạt đồng bộ dữ liệu trên Supabase Alpha Academy
 Mở **Supabase Dashboard** (`rrszakviamgduqkxhckd`) → **SQL Editor** → chạy toàn bộ file [`supabase/bonding-game-setup.sql`](./supabase/bonding-game-setup.sql).
-*(Nếu chưa chạy SQL, app tự động dùng dữ liệu từ `public/data.json` + localStorage mà không lỗi.)*
+*(Chế độ xem thử dùng `public/data.json` + localStorage, không gửi gì lên máy chủ. Đăng nhập thật mà không tải được dữ liệu thì app báo lỗi và cho thử lại.)*
 
 ## Chạy local
 ```bash

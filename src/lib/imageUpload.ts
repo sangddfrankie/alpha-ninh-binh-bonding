@@ -83,6 +83,9 @@ export async function uploadTeamSpotPhoto(
     if (file.size > MAX_RAW_UPLOAD_BYTES) {
       throw new Error('Ảnh quá lớn (>5MB) và trình duyệt không nén được. Vui lòng chọn ảnh nhẹ hơn hoặc chụp lại.');
     }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+      throw new Error('Định dạng ảnh này (vd HEIC) chưa được hỗ trợ. Hãy chụp màn hình ảnh rồi chọn lại.');
+    }
     ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     if (!['jpg', 'jpeg', 'png', 'webp'].includes(ext)) ext = 'jpg';
   }
