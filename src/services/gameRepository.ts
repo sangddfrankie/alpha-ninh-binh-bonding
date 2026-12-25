@@ -1,0 +1,370 @@
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import type {
+  CheckinItem,
+  EventConfig,
+  GameData,
+  GrillPrompt,
+  PhotoSpot,
+  PhotoSpotStatus,
+  SecretMission,
+  StaffProfile,
+  Team,
+} from '../types/game';
+
+const LOCAL_OVERRIDE_KEY = 'alpha_bonding_local_state_v1';
+
+async function fetchFallbackJson(): Promise<GameData> {
+  const res = await fetch('./data.json', { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error('Không thể tải dữ liệu mặc định (data.json).');
+  }
+  const raw = (await res.json()) as Omit<GameData, 'checkins' | 'source'>;
+  const fallback: GameData = {
+    ...raw,
+    checkins: [],
+    source: 'local',
+  };
+
+  try {
+    const saved = localStorage.getItem(LOCAL_OVERRIDE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as Partial<GameData>;
+      return {
+        ...fallback,
+        ...parsed,
+        source: 'local',
+      };
+    }
+  } catch {
+    // ignore
+  }
+
+  return fallback;
+}
+
+function persistLocalOverride(data: GameData): void {
+  try {
+    localStorage.setItem(LOCAL_OVERRIDE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore
+  }
+}
+
+export function resetLocalOverride(): void {
+  try {
+    localStorage.removeItem(LOCAL_OVERRIDE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export async function loadGameData(isDemoSession: boolean): Promise<GameData> {
+  const fallback = await fetchFallbackJson();
+
+  if (isDemoSession || !isSupabaseConfigured || !supabase) {
+    return fallback;
+  }
+
+  try {
+    const [configRes, teamsRes, spotsRes, missionsRes, promptsRes, checkinsRes] = await Promise.all([
+      supabase.from('bonding_event_config').select('*').eq('event_key', 'ninh_binh_2026').maybeSingle(),
+      supabase.from('bonding_teams').select('*').order('sort_order', { ascending: true }),
+      supabase.from('bonding_photo_spots').select('*').order('id', { ascending: true }),
+      supabase.from('bonding_secret_missions').select('*').order('sort_order', { ascending: true }),
+      supabase
+        .from('bonding_grill_prompts')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true }),
+      supabase.from('bonding_checkins').select('*').order('created_at', { ascending: false }).limit(50),
+    ]);
+
+    // Nếu bảng Supabase chưa được chạy migration -> fallback êm ái về data.json
+    if (teamsRes.error || spotsRes.error) {
+      return fallback;
+    }
+
+    const event: EventConfig = configRes.data
+      ? {
+          title: String(configRes.data.title || fallback.event.title),
+          dateRange: String(configRes.data.date_range || fallback.event.dateRange),
+          galaTime: String(configRes.data.gala_time || fallback.event.galaTime),
+          zaloGroupUrl: String(configRes.data.zalo_group_url || fallback.event.zaloGroupUrl),
+          budgetNote: String(configRes.data.budget_note || fallback.event.budgetNote),
+        }
+      : fallback.event;
+
+    const teams: Team[] =
+      teamsRes.data && teamsRes.data.length > 0
+        ? teamsRes.data.map((row) => ({
+            id: String(row.id),
+            name: String(row.name),
+            colorHex: String(row.color_hex || '#2D4F3E'),
+            score: Number(row.score || 0),
+            members: Array.isArray(row.members) ? row.members.map(String) : [],
+          }))
+        : fallback.teams;
+
+    const photoGrid: PhotoSpot[] =
+      spotsRes.data && spotsRes.data.length === 9
+        ? spotsRes.data.map((row) => ({
+            id: Number(row.id),
+            title: String(row.title),
+            subtitle: String(row.subtitle || ''),
+            imageUrl: String(row.image_url || `./images/spot-${row.id}.svg`),
+            points: Number(row.points || 100),
+            hint: String(row.hint || ''),
+            status: (row.status as PhotoSpotStatus) || 'open',
+            isSpecialSlot: Boolean(row.is_special_slot) || Number(row.id) === 8,
+            completedByTeams: Array.isArray(row.completed_by_teams)
+              ? row.completed_by_teams.map(String)
+              : [],
+          }))
+        : fallback.photoGrid;
+
+    const secretMissions: SecretMission[] =
+      missionsRes.data && missionsRes.data.length > 0
+        ? missionsRes.data.map((row) => ({
+            id: String(row.id),
+            title: String(row.title),
+            unlocked: Boolean(row.unlocked),
+            unlockTime: String(row.unlock_time || ''),
+            targetScope: String(row.target_scope || 'Toàn đội'),
+            description: String(row.description || ''),
+            points: Number(row.points || 150),
+          }))
+        : fallback.secretMissions;
+
+    const grillMePrompts: GrillPrompt[] =
+      promptsRes.data && promptsRes.data.length > 0
+        ? promptsRes.data.map((row) => ({
+            id: String(row.id),
+            category: (row.category as GrillPrompt['category']) || 'general',
+            prompt: String(row.prompt),
+          }))
+        : fallback.grillMePrompts;
+
+    const checkins: CheckinItem[] =
+      checkinsRes.data && checkinsRes.data.length > 0
+        ? checkinsRes.data.map((row) => ({
+            id: String(row.id),
+            spotId: Number(row.spot_id),
+            teamId: String(row.team_id),
+            userId: String(row.user_id),
+            submittedByName: String(row.submitted_by_name || ''),
+            note: String(row.note || ''),
+            status: (row.status as CheckinItem['status']) || 'pending',
+            createdAt: String(row.created_at),
+          }))
+        : [];
+
+    return {
+      event,
+      photoGrid,
+      secretMissions,
+      grillMePrompts,
+      teams,
+      prizes: fallback.prizes,
+      checkins,
+      source: 'supabase',
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export async function updateTeamScore(
+  currentData: GameData,
+  teamId: string,
+  delta: number
+): Promise<GameData> {
+  const nextTeams = currentData.teams.map((t) =>
+    t.id === teamId ? { ...t, score: Math.max(0, t.score + delta) } : t
+  );
+  const target = nextTeams.find((t) => t.id === teamId);
+
+  if (currentData.source === 'supabase' && supabase && target) {
+    const { error } = await supabase
+      .from('bonding_teams')
+      .update({ score: target.score, updated_at: new Date().toISOString() })
+      .eq('id', teamId);
+    if (error) throw new Error(`Không thể cập nhật điểm: ${error.message}`);
+  }
+
+  const next = { ...currentData, teams: nextTeams };
+  if (currentData.source === 'local') persistLocalOverride(next);
+  return next;
+}
+
+export async function updatePhotoSpotStatus(
+  currentData: GameData,
+  spotId: number,
+  status: PhotoSpotStatus
+): Promise<GameData> {
+  const nextGrid = currentData.photoGrid.map((s) => (s.id === spotId ? { ...s, status } : s));
+
+  if (currentData.source === 'supabase' && supabase) {
+    const { error } = await supabase
+      .from('bonding_photo_spots')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', spotId);
+    if (error) throw new Error(`Không thể cập nhật trạng thái ô ảnh: ${error.message}`);
+  }
+
+  const next = { ...currentData, photoGrid: nextGrid };
+  if (currentData.source === 'local') persistLocalOverride(next);
+  return next;
+}
+
+export async function toggleMissionUnlock(
+  currentData: GameData,
+  missionId: string,
+  unlocked: boolean
+): Promise<GameData> {
+  const nextMissions = currentData.secretMissions.map((m) =>
+    m.id === missionId ? { ...m, unlocked } : m
+  );
+
+  if (currentData.source === 'supabase' && supabase) {
+    const { error } = await supabase
+      .from('bonding_secret_missions')
+      .update({ unlocked, updated_at: new Date().toISOString() })
+      .eq('id', missionId);
+    if (error) throw new Error(`Không thể cập nhật nhiệm vụ ẩn: ${error.message}`);
+  }
+
+  const next = { ...currentData, secretMissions: nextMissions };
+  if (currentData.source === 'local') persistLocalOverride(next);
+  return next;
+}
+
+export async function updateZaloUrl(
+  currentData: GameData,
+  zaloGroupUrl: string
+): Promise<GameData> {
+  const clean = zaloGroupUrl.trim();
+  const nextEvent = { ...currentData.event, zaloGroupUrl: clean };
+
+  if (currentData.source === 'supabase' && supabase) {
+    const { error } = await supabase
+      .from('bonding_event_config')
+      .update({ zalo_group_url: clean, updated_at: new Date().toISOString() })
+      .eq('event_key', 'ninh_binh_2026');
+    if (error) throw new Error(`Không thể cập nhật link Zalo: ${error.message}`);
+  }
+
+  const next = { ...currentData, event: nextEvent };
+  if (currentData.source === 'local') persistLocalOverride(next);
+  return next;
+}
+
+export async function submitSpotCheckin(
+  currentData: GameData,
+  user: StaffProfile,
+  spotId: number,
+  teamId: string,
+  note: string
+): Promise<GameData> {
+  const newCheckin: CheckinItem = {
+    id: crypto.randomUUID ? crypto.randomUUID() : `chk-${Date.now()}`,
+    spotId,
+    teamId,
+    userId: user.id,
+    submittedByName: user.fullName,
+    note: note.trim(),
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  if (currentData.source === 'supabase' && supabase) {
+    const { data, error } = await supabase
+      .from('bonding_checkins')
+      .insert({
+        spot_id: spotId,
+        team_id: teamId,
+        user_id: user.id,
+        submitted_by_name: user.fullName,
+        note: note.trim(),
+        status: 'pending',
+      })
+      .select()
+      .single();
+
+    if (error) throw new Error(`Không thể gửi check-in: ${error.message}`);
+    if (data) {
+      newCheckin.id = String(data.id);
+      newCheckin.createdAt = String(data.created_at);
+    }
+  }
+
+  const next = {
+    ...currentData,
+    checkins: [newCheckin, ...currentData.checkins],
+  };
+  if (currentData.source === 'local') persistLocalOverride(next);
+  return next;
+}
+
+export async function approveCheckin(
+  currentData: GameData,
+  checkin: CheckinItem,
+  approve: boolean
+): Promise<GameData> {
+  const newStatus = approve ? 'approved' : 'rejected';
+  const spot = currentData.photoGrid.find((s) => s.id === checkin.spotId);
+  const pointsToAdd = approve && spot ? spot.points : 0;
+
+  let next = {
+    ...currentData,
+    checkins: currentData.checkins.map((c) =>
+      c.id === checkin.id ? { ...c, status: newStatus as CheckinItem['status'] } : c
+    ),
+  };
+
+  if (approve && spot) {
+    const updatedCompleted = spot.completedByTeams.includes(checkin.teamId)
+      ? spot.completedByTeams
+      : [...spot.completedByTeams, checkin.teamId];
+
+    next = {
+      ...next,
+      photoGrid: next.photoGrid.map((s) =>
+        s.id === spot.id ? { ...s, completedByTeams: updatedCompleted } : s
+      ),
+      teams: next.teams.map((t) =>
+        t.id === checkin.teamId ? { ...t, score: t.score + pointsToAdd } : t
+      ),
+    };
+  }
+
+  if (currentData.source === 'supabase' && supabase) {
+    const { error: chkErr } = await supabase
+      .from('bonding_checkins')
+      .update({ status: newStatus })
+      .eq('id', checkin.id);
+    if (chkErr) throw new Error(`Không thể duyệt check-in: ${chkErr.message}`);
+
+    if (approve && spot) {
+      const updatedSpot = next.photoGrid.find((s) => s.id === spot.id);
+      const updatedTeam = next.teams.find((t) => t.id === checkin.teamId);
+      await Promise.all([
+        updatedSpot
+          ? supabase
+              .from('bonding_photo_spots')
+              .update({ completed_by_teams: updatedSpot.completedByTeams })
+              .eq('id', spot.id)
+          : Promise.resolve(),
+        updatedTeam
+          ? supabase
+              .from('bonding_teams')
+              .update({ score: updatedTeam.score })
+              .eq('id', checkin.teamId)
+          : Promise.resolve(),
+      ]);
+    }
+  } else {
+    persistLocalOverride(next);
+  }
+
+  return next;
+}

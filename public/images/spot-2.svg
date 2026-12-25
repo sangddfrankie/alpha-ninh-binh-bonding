@@ -1,0 +1,14 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#1E4448"/>
+      <stop offset="100%" stop-color="#4E8285"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#g2)"/>
+  <circle cx="380" cy="185" r="54" fill="#F4E3C1" opacity="0.85"/>
+  <path d="M0 410 Q110 250 220 355 T440 310 T600 370 L600 600 L0 600 Z" fill="#172820" opacity="0.38"/>
+  <path d="M0 465 Q160 340 310 430 T600 415 L600 600 L0 600 Z" fill="#101E18" opacity="0.55"/>
+  <path d="M0 520 Q200 495 360 530 T600 515 L600 600 L0 600 Z" fill="#F4E3C1" opacity="0.16"/>
+  <text x="36" y="555" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="2" fill="#FFFFFF" opacity="0.92">02 · BẾN TRÀNG AN</text>
+</svg>

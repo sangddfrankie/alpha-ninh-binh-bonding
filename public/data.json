@@ -1,0 +1,293 @@
+{
+  "event": {
+    "title": "Alpha Education Bonding — Ninh Bình 2026",
+    "dateRange": "25–27/12/2026",
+    "galaTime": "2026-12-26T19:00:00+07:00",
+    "zaloGroupUrl": "https://zalo.me/g/alpha-ninh-binh-2026",
+    "budgetNote": "Dưới 1.000.000 VNĐ (quà vui, trà sữa, đặc sản Ninh Bình, giải tinh thần)"
+  },
+  "photoGrid": [
+    {
+      "id": 1,
+      "title": "Ô 1 · Cổng chào Di sản",
+      "subtitle": "Điểm hẹn đầu hành trình",
+      "imageUrl": "./images/spot-1.svg",
+      "points": 100,
+      "hint": "Cả đội tạo dáng chữ A (Alpha) thật đều trước cổng chào.",
+      "status": "open",
+      "isSpecialSlot": false,
+      "completedByTeams": ["team-1", "team-2"]
+    },
+    {
+      "id": 2,
+      "title": "Ô 2 · Bến thuyền Tràng An",
+      "subtitle": "Sông nước núi đá vôi",
+      "imageUrl": "./images/spot-2.svg",
+      "points": 100,
+      "hint": "Chụp ảnh góc nghiêng nghệ thuật có bóng núi phản chiếu mặt nước.",
+      "status": "open",
+      "isSpecialSlot": false,
+      "completedByTeams": ["team-1"]
+    },
+    {
+      "id": 3,
+      "title": "Ô 3 · Con đường đá cổ",
+      "subtitle": "Sắc xanh cố đô",
+      "imageUrl": "./images/spot-3.svg",
+      "points": 100,
+      "hint": "Tái hiện dáng đi \"catwalk\" đồng bộ của ít nhất 5 thành viên.",
+      "status": "open",
+      "isSpecialSlot": false,
+      "completedByTeams": []
+    },
+    {
+      "id": 4,
+      "title": "Ô 4 · Góc cầu gỗ ven hồ",
+      "subtitle": "Ánh sáng chiều dịu nhẹ",
+      "imageUrl": "./images/spot-4.svg",
+      "points": 100,
+      "hint": "Cả đội xếp theo thứ tự chiều cao tăng dần nhìn về phía núi.",
+      "status": "open",
+      "isSpecialSlot": false,
+      "completedByTeams": ["team-2"]
+    },
+    {
+      "id": 5,
+      "title": "Ô 5 · Đỉnh Hang Múa",
+      "subtitle": "Góc nhìn toàn cảnh Tam Cốc",
+      "imageUrl": "./images/spot-5.svg",
+      "points": 120,
+      "hint": "Ảnh toàn đội giơ cao 1 vật mang màu xanh Alpha trên điểm cao.",
+      "status": "open",
+      "isSpecialSlot": false,
+      "completedByTeams": []
+    },
+    {
+      "id": 6,
+      "title": "Ô 6 · Quán trà & đặc sản",
+      "subtitle": "Hương vị Ninh Bình",
+      "imageUrl": "./images/spot-6.svg",
+      "points": 100,
+      "hint": "Chụp ảnh \"review\" món đặc sản địa phương với biểu cảm bất ngờ nhất.",
+      "status": "open",
+      "isSpecialSlot": false,
+      "completedByTeams": ["team-3"]
+    },
+    {
+      "id": 7,
+      "title": "Ô 7 · Khu vườn homestay",
+      "subtitle": "Không gian nghỉ dưỡng",
+      "imageUrl": "./images/spot-7.svg",
+      "points": 100,
+      "hint": "Tạo 1 khung hình tạp chí (editorial) với ánh nắng tự nhiên.",
+      "status": "locked",
+      "isSpecialSlot": false,
+      "completedByTeams": []
+    },
+    {
+      "id": 8,
+      "title": "Ô 8 · Điểm Chốt Đặc Biệt",
+      "subtitle": "Giữ nguyên theo cấu trúc BTC",
+      "imageUrl": "./images/spot-8.svg",
+      "points": 150,
+      "hint": "Ô số 8 đặc biệt đã chốt — ảnh toàn đội đủ 100% thành viên + slogan đội.",
+      "status": "open",
+      "isSpecialSlot": true,
+      "completedByTeams": ["team-4"]
+    },
+    {
+      "id": 9,
+      "title": "Ô 9 · Khoảnh khắc Hoàng hôn",
+      "subtitle": "Chốt hạ trước đêm Gala",
+      "imageUrl": "./images/spot-9.svg",
+      "points": 120,
+      "hint": "Chụp silhouette (ngược sáng) hoặc khoảnh khắc cười tự nhiên nhất.",
+      "status": "locked",
+      "isSpecialSlot": false,
+      "completedByTeams": []
+    }
+  ],
+  "secretMissions": [
+    {
+      "id": "m1",
+      "title": "Nhiệm vụ ẩn #1 · Bắt trọn nụ cười chéo cơ sở",
+      "unlocked": true,
+      "unlockTime": "25/12 · 14:00",
+      "targetScope": "Toàn đội",
+      "description": "Chụp 1 bức ảnh candid (chụp lén tự nhiên, dễ thương) có ít nhất 2 thành viên khác cơ sở đang cười rạng rỡ và gửi kèm lời khen lên nhóm Zalo.",
+      "points": 150
+    },
+    {
+      "id": "m2",
+      "title": "Nhiệm vụ ẩn #2 · Thước phim 15 giây Ninh Bình",
+      "unlocked": false,
+      "unlockTime": "26/12 · 09:00",
+      "targetScope": "Toàn đội",
+      "description": "Quay 1 clip ngắn 15 giây (dọc 9:16) giới thiệu đội theo phong cách nhẹ nhàng, thẩm mỹ — không dùng nhạc ồn ào.",
+      "points": 200
+    },
+    {
+      "id": "m3",
+      "title": "Nhiệm vụ ẩn #3 · Mật thư đêm Gala",
+      "unlocked": false,
+      "unlockTime": "26/12 · 17:00",
+      "targetScope": "Đại diện + Toàn đội",
+      "description": "Mở khóa trước giờ G 2 tiếng để chuẩn bị màn chào sân bất ngờ trên sân khấu Gala tối 26/12.",
+      "points": 250
+    }
+  ],
+  "grillMePrompts": [
+    {
+      "id": "g1",
+      "category": "bus",
+      "prompt": "Nếu phải chọn 1 người trong đội đi lạc ở Ninh Bình cùng, bạn chọn ai và vì sao?"
+    },
+    {
+      "id": "g2",
+      "category": "meal",
+      "prompt": "Bí mật \"dở khóc dở cười\" nhất khi đi làm ở Alpha Education mà ít ai biết?"
+    },
+    {
+      "id": "g3",
+      "category": "gala",
+      "prompt": "Ai trong đội nhìn có vẻ trầm tính nhất nhưng thực ra là \"trùm cuối\" văn nghệ?"
+    },
+    {
+      "id": "g4",
+      "category": "bus",
+      "prompt": "Một câu nói cửa miệng ở cơ sở bạn mà cơ sở khác nghe là nhận ra ngay?"
+    },
+    {
+      "id": "g5",
+      "category": "meal",
+      "prompt": "Nếu đội mình mở một quán trà sữa ở Ninh Bình, ai làm thu ngân, ai pha chế và ai... uống hết lợi nhuận?"
+    },
+    {
+      "id": "g6",
+      "category": "gala",
+      "prompt": "Khoảnh khắc nào ở Alpha khiến bạn thấy tự hào hoặc ấm lòng nhất trong năm 2026?"
+    },
+    {
+      "id": "g7",
+      "category": "bus",
+      "prompt": "Đặt biệt danh 3 chữ thật kêu cho người ngồi ngay bên trái bạn lúc này!"
+    },
+    {
+      "id": "g8",
+      "category": "meal",
+      "prompt": "Nếu được đổi vai làm công việc của 1 đồng nghiệp khác cơ sở trong 1 ngày, bạn chọn ai?"
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-1",
+      "name": "Đội 1 · Tràng An Xanh",
+      "colorHex": "#2D4F3E",
+      "score": 250,
+      "members": [
+        "Nguyễn Minh Anh (CS1)",
+        "Trần Quốc Bảo (CS2)",
+        "Lê Thu Hà (CS3)",
+        "Phạm Đức Huy (CS1)",
+        "Hoàng Mai Linh (CS2)",
+        "Vũ Ngọc Thảo (CS4)"
+      ]
+    },
+    {
+      "id": "team-2",
+      "name": "Đội 2 · Tam Cốc Chill",
+      "colorHex": "#3E6B56",
+      "score": 200,
+      "members": [
+        "Đỗ Gia Khánh (CS1)",
+        "Nguyễn Thảo Vy (CS2)",
+        "Bùi Tuấn Kiệt (CS3)",
+        "Trịnh Lan Phương (CS4)",
+        "Ngô Quang Minh (CS1)",
+        "Đặng Khánh Linh (CS2)"
+      ]
+    },
+    {
+      "id": "team-3",
+      "name": "Đội 3 · Hang Múa Peak",
+      "colorHex": "#B46934",
+      "score": 150,
+      "members": [
+        "Phan Hải Đăng (CS2)",
+        "Lý Minh Thư (CS1)",
+        "Dương Anh Tú (CS3)",
+        "Tạ Quỳnh Anh (CS4)",
+        "Võ Hoàng Nam (CS1)",
+        "Chu Bảo Ngọc (CS3)"
+      ]
+    },
+    {
+      "id": "team-4",
+      "name": "Đội 4 · Cố Đô Hoa Lư",
+      "colorHex": "#8A6B32",
+      "score": 150,
+      "members": [
+        "Mai Phương Thảo (CS1)",
+        "Lương Văn Đức (CS2)",
+        "Nguyễn Khánh Chi (CS3)",
+        "Trần Nhật Minh (CS4)",
+        "Đinh Thùy Dương (CS2)",
+        "Hà Trung Hiếu (CS1)"
+      ]
+    },
+    {
+      "id": "team-5",
+      "name": "Đội 5 · Vân Long Mây",
+      "colorHex": "#4B6B7A",
+      "score": 100,
+      "members": [
+        "Cao Thùy Trang (CS3)",
+        "Nguyễn Hữu Phúc (CS1)",
+        "Lê Bảo Trâm (CS2)",
+        "Phạm Gia Huy (CS4)",
+        "Tô Minh Châu (CS1)",
+        "Bạch Quốc Anh (CS3)"
+      ]
+    },
+    {
+      "id": "team-6",
+      "name": "Đội 6 · Cúc Phương Vibe",
+      "colorHex": "#5C6F4E",
+      "score": 100,
+      "members": [
+        "Đoàn Ngọc Diệp (CS2)",
+        "Trần Hoàng Long (CS1)",
+        "Nguyễn Phương Linh (CS4)",
+        "Vũ Thanh Tùng (CS3)",
+        "Kiều Anh Thư (CS1)",
+        "Lâm Gia Bảo (CS2)"
+      ]
+    }
+  ],
+  "prizes": [
+    {
+      "id": "p1",
+      "name": "Giải Nhất Tích Điểm",
+      "badge": "Quán quân Ninh Bình",
+      "reward": "Combo Đặc sản Ninh Bình & Trà sữa Full-topping cho cả đội (~450k)"
+    },
+    {
+      "id": "p2",
+      "name": "Giải Thẩm Mỹ / Ăn Ảnh Nhất",
+      "badge": "Best Visual",
+      "reward": "Set quà đặc sản Cơm cháy / Trà sen & Chứng nhận tinh thần (~250k)"
+    },
+    {
+      "id": "p3",
+      "name": "Giải Nhiệt Huyết / Phá Băng",
+      "badge": "Best Bonding",
+      "reward": "Quà vui đồng đội & Voucher trà sữa liên cơ sở (~200k)"
+    },
+    {
+      "id": "p4",
+      "name": "Giải Duyên Dáng /grill-me",
+      "badge": "Gala Highlight",
+      "reward": "Quà lưu niệm Ninh Bình & Vinh danh trên sân khấu Gala (~100k)"
+    }
+  ]
+}
