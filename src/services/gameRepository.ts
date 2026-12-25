@@ -396,3 +396,48 @@ export async function approveCheckin(
 
   return next;
 }
+
+/** Hủy kết quả chấm (bấm nhầm trên sân khấu): trả bài về "chờ chấm" và trừ lại điểm. */
+export async function revertCheckin(
+  currentData: GameData,
+  checkin: CheckinItem
+): Promise<GameData> {
+  const spot = currentData.photoGrid.find((s) => s.id === checkin.spotId);
+  const points = checkin.status === 'approved' && spot ? spot.points + checkin.bonusPoints : 0;
+  const next: GameData = {
+    ...currentData,
+    checkins: currentData.checkins.map((c) =>
+      c.id === checkin.id ? { ...c, status: 'pending', bonusPoints: 0 } : c
+    ),
+    teams: currentData.teams.map((t) =>
+      t.id === checkin.teamId ? { ...t, score: Math.max(0, t.score - points) } : t
+    ),
+  };
+
+  if (currentData.source === 'supabase' && supabase) {
+    const { data, error } = await supabase
+      .from('bonding_checkins')
+      .update({ status: 'pending', bonus_points: 0 })
+      .eq('id', checkin.id)
+      .eq('status', checkin.status)
+      .select('id');
+    if (error) throw new Error(`Không thể chấm lại: ${error.message}`);
+    if (!data?.length) throw new Error('Bài này vừa được thay đổi, hãy tải lại.');
+
+    if (points > 0) {
+      try {
+        await addTeamScore(checkin.teamId, -points);
+      } catch (err) {
+        await supabase
+          .from('bonding_checkins')
+          .update({ status: checkin.status, bonus_points: checkin.bonusPoints })
+          .eq('id', checkin.id);
+        throw err;
+      }
+    }
+  } else {
+    persistLocalOverride(next);
+  }
+
+  return next;
+}

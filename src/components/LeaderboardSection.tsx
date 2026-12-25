@@ -101,7 +101,7 @@ export function LeaderboardSection({
       </div>
 
       {/* Top 3 Compact Podium (when not searching) */}
-      {!normQuery && sortedTeams.length >= 3 && (
+      {!normQuery && sortedTeams.length >= 3 && sortedTeams[0].score > 0 && (
         <div className="grid grid-cols-3 gap-2 mb-4">
           {[1, 0, 2].map((rankIdx) => {
             const team = sortedTeams[rankIdx];

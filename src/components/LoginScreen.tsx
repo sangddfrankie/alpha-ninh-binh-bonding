@@ -119,6 +119,10 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
             </button>
           </form>
 
+          <p className="mt-3 text-center text-xs text-[#8A5A19] font-medium">
+            Quên hoặc chưa có mật khẩu? Liên hệ BTC (anh/chị Sáng) để được cấp lại.
+          </p>
+
           <div className="mt-5 pt-4 border-t border-[#EFEAE0] text-xs text-[#5E6E66] space-y-1.5">
             <p className="font-semibold text-[#2D4F3E] flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -143,7 +147,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
             className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D1C4] bg-white/80 hover:bg-[#F2EDE3] px-4 py-2 text-xs font-semibold text-[#2D4F3E] transition cursor-pointer"
           >
             <UserCheck className="w-3.5 h-3.5" />
-            Xem nhanh giao diện (Vai Nhân sự)
+            Chỉ xem thử (không nộp được ảnh thật)
           </button>
         </div>
       </div>

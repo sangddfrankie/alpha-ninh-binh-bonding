@@ -11,12 +11,15 @@ const MAX_RAW_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
  */
 export async function compressImageFile(file: File): Promise<{ blob: Blob; dataUrl: string }> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh đã chọn.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Tệp ảnh không tương thích để nén trên trình duyệt.'));
-      img.onload = () => {
+    // Object URL tốn ít bộ nhớ hơn base64 (ảnh 48MP từ điện thoại đời mới).
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Tệp ảnh không tương thích để nén trên trình duyệt.'));
+    };
+    img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
         let { width, height } = img;
         if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
           if (width >= height) {
@@ -50,10 +53,8 @@ export async function compressImageFile(file: File): Promise<{ blob: Blob; dataU
           'image/jpeg',
           JPEG_QUALITY
         );
-      };
-      img.src = String(reader.result);
     };
-    reader.readAsDataURL(file);
+    img.src = objectUrl;
   });
 }
 
@@ -101,11 +102,21 @@ export async function uploadTeamSpotPhoto(
   }
 
   const fileName = `${teamId}/spot-${spotId}-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from(BUCKET_NAME).upload(fileName, uploadBlob, {
-    contentType,
-    cacheControl: '31536000',
-    upsert: false,
+  let timer = 0;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(
+      () => reject(new Error('Mạng quá yếu, chưa tải được ảnh. Hãy ra chỗ sóng tốt hơn rồi bấm nộp lại.')),
+      60000
+    );
   });
+  const { error } = await Promise.race([
+    supabase.storage.from(BUCKET_NAME).upload(fileName, uploadBlob, {
+      contentType,
+      cacheControl: '31536000',
+      upsert: false,
+    }),
+    timeout,
+  ]).finally(() => window.clearTimeout(timer));
 
   if (error) {
     throw new Error(`Không thể tải ảnh lên máy chủ: ${error.message}`);

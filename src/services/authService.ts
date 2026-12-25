@@ -61,11 +61,13 @@ export async function getCurrentStaff(): Promise<StaffProfile | null> {
 
   if (!session?.user) return null;
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('id, email, full_name, role')
     .eq('id', session.user.id)
     .maybeSingle();
+
+  if (profileError) throw new Error('Không tải được hồ sơ, hãy thử lại.');
 
   const resolvedEmail = String(profile?.email || session.user.email || '');
   const staffRole = resolveBondingRole(resolvedEmail, profile?.role);

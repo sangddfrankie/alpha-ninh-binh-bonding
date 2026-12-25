@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Gift,
+  MonitorPlay,
   Leaf,
   LogOut,
   RefreshCw,
@@ -9,6 +10,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { AdminDrawer } from './components/AdminDrawer';
+import { GalaShow } from './components/GalaShow';
 import { CountdownBanner } from './components/CountdownBanner';
 import { LeaderboardSection } from './components/LeaderboardSection';
 import { LoginScreen } from './components/LoginScreen';
@@ -17,10 +19,12 @@ import { getCurrentStaff, signOutStaff } from './services/authService';
 import {
   approveCheckin,
   loadGameData,
+  revertCheckin,
   submitSpotCheckin,
   updatePhotoSpotStatus,
   updateTeamScore,
 } from './services/gameRepository';
+import { supabase } from './lib/supabase';
 import type { CheckinItem, GameData, PhotoSpotStatus, StaffProfile } from './types/game';
 
 const RULES = [
@@ -49,6 +53,9 @@ export default function App() {
   const [gameData, setGameData] = useState<GameData | null>(null);
   const [loadingData, setLoadingData] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [showOpen, setShowOpen] = useState(false);
+  const [sessionError, setSessionError] = useState('');
+  const fetchSeq = useRef(0);
   const [activeNav, setActiveNav] = useState('photo-grid');
   const [loadError, setLoadError] = useState('');
 
@@ -60,6 +67,9 @@ export default function App() {
         setUser(profile);
         setIsDemo(Boolean(profile?.id.startsWith('demo-')));
       })
+      .catch(() => {
+        if (active) setSessionError('Mạng yếu, chưa kiểm tra được phiên đăng nhập.');
+      })
       .finally(() => {
         if (active) setAuthLoading(false);
       });
@@ -69,11 +79,13 @@ export default function App() {
   }, []);
 
   const fetchAll = useCallback(async (demoFlag: boolean) => {
+    const seq = ++fetchSeq.current;
     setLoadingData(true);
     setLoadError('');
     try {
       const data = await loadGameData(demoFlag);
-      setGameData(data);
+      // Bỏ kết quả cũ về muộn để không ghi đè số liệu mới.
+      if (seq === fetchSeq.current) setGameData(data);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Không tải được dữ liệu.');
     } finally {
@@ -86,6 +98,32 @@ export default function App() {
       void fetchAll(isDemo);
     }
   }, [user, isDemo, fetchAll]);
+
+  // Tự cập nhật bài nộp & điểm: mỗi 30 giây và khi mở lại điện thoại.
+  useEffect(() => {
+    if (!user || isDemo) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void fetchAll(false);
+    };
+    const id = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [user, isDemo, fetchAll]);
+
+  // Phiên hết hạn thì quay về màn đăng nhập thay vì nộp ảnh bị lỗi khó hiểu.
+  useEffect(() => {
+    if (!supabase || isDemo) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setGameData(null);
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [isDemo]);
 
   function handleJumpTo(id: string) {
     setActiveNav(id);
@@ -106,6 +144,21 @@ export default function App() {
     return (
       <div className="min-h-dvh bg-[#FAF8F4] flex items-center justify-center text-sm text-[#4E6459]">
         Đang kiểm tra phiên đăng nhập Alpha Academy...
+      </div>
+    );
+  }
+
+  if (sessionError && !user) {
+    return (
+      <div className="min-h-dvh bg-[#FAF8F4] flex flex-col items-center justify-center gap-3 px-6 text-center text-sm text-[#4E6459]">
+        {sessionError}
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-xl bg-[#2D4F3E] text-white font-semibold px-4 py-2 cursor-pointer"
+        >
+          Thử lại
+        </button>
       </div>
     );
   }
@@ -149,6 +202,16 @@ export default function App() {
     }
   }
 
+  async function handleGrade(checkin: CheckinItem, approve: boolean, bonusPoints = 0) {
+    if (!gameData) return;
+    // Lỗi được nơi gọi hiển thị; luôn tải lại để thấy số liệu mới nhất.
+    try {
+      setGameData(await approveCheckin(gameData, checkin, approve, bonusPoints));
+    } finally {
+      await fetchAll(isDemo);
+    }
+  }
+
   const pendingCount = gameData.checkins.filter((c) => c.status === 'pending').length;
 
   return (
@@ -180,6 +243,18 @@ export default function App() {
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
             </button>
+
+            {user.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => setShowOpen(true)}
+                className="hidden sm:flex px-2.5 h-8 rounded-xl bg-[#2D4F3E] text-white text-xs font-bold items-center gap-1 cursor-pointer"
+                title="Trình chiếu đêm Gala"
+              >
+                <MonitorPlay className="w-3.5 h-3.5" />
+                <span>Trình chiếu</span>
+              </button>
+            )}
 
             {user.role === 'admin' && (
               <button
@@ -250,7 +325,12 @@ export default function App() {
           user={user}
           onSubmitCheckin={async (spotId, teamId, photoUrl, note) => {
             const next = await submitSpotCheckin(gameData, user, spotId, teamId, photoUrl, note);
-            setGameData(next);
+            // Ghép bài mới vào dữ liệu hiện tại (có thể đã được làm mới trong lúc tải ảnh).
+            setGameData((current) =>
+              current && next.source === 'supabase'
+                ? { ...current, checkins: [next.checkins[0], ...current.checkins] }
+                : next
+            );
           }}
           onAdminChangeStatus={(spotId: number, status: PhotoSpotStatus) =>
             runAdminAction(() => updatePhotoSpotStatus(gameData, spotId, status))
@@ -333,16 +413,14 @@ export default function App() {
         open={adminOpen}
         onClose={() => setAdminOpen(false)}
         data={gameData}
-        onApproveCheckin={async (checkin: CheckinItem, approve: boolean, bonusPoints = 0) => {
-          // Lỗi được AdminDrawer hiển thị; luôn tải lại để thấy số liệu mới nhất.
-          try {
-            setGameData(await approveCheckin(gameData, checkin, approve, bonusPoints));
-          } finally {
-            await fetchAll(isDemo);
-          }
-        }}
+        onApproveCheckin={handleGrade}
+        onRevertCheckin={(checkin) => runAdminAction(() => revertCheckin(gameData, checkin))}
         onReload={() => fetchAll(isDemo)}
       />
+
+      {showOpen && user.role === 'admin' && (
+        <GalaShow data={gameData} onClose={() => setShowOpen(false)} onGrade={handleGrade} />
+      )}
     </div>
   );
 }

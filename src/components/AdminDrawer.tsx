@@ -20,6 +20,7 @@ interface AdminDrawerProps {
     approve: boolean,
     bonusPoints?: number
   ) => Promise<void>;
+  onRevertCheckin: (checkin: CheckinItem) => Promise<void>;
   onReload: () => Promise<void>;
 }
 
@@ -28,6 +29,7 @@ export function AdminDrawer({
   onClose,
   data,
   onApproveCheckin,
+  onRevertCheckin,
   onReload,
 }: AdminDrawerProps) {
   const [statusFilter, setStatusFilter] = useState<'pending' | 'all'>('pending');
@@ -308,6 +310,13 @@ export function AdminDrawer({
                         {item.status === 'approved'
                           ? `✓ Đã chấm ĐÚNG${item.bonusPoints > 0 ? ` (+${item.bonusPoints}đ thưởng)` : ''}`
                           : '✕ Đã đánh dấu chưa đạt'}
+                        <button
+                          type="button"
+                          onClick={() => void onRevertCheckin(item)}
+                          className="ml-2 underline font-semibold cursor-pointer"
+                        >
+                          Chấm lại
+                        </button>
                       </div>
                     )}
                   </div>

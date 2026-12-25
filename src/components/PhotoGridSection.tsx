@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -58,14 +58,19 @@ function loadDecodedIds(email: string): number[] {
   }
 }
 
-function loadDefaultTeam(teams: Team[]): string {
+/** Không tự chọn bừa đội 1: chỉ điền sẵn khi đã lưu hoặc tên khớp danh sách đội. */
+function loadDefaultTeam(teams: Team[], fullName: string): string {
   try {
     const saved = localStorage.getItem(SAVED_TEAM_KEY);
     if (saved && teams.some((t) => t.id === saved)) return saved;
   } catch {
     // ignore
   }
-  return teams[0]?.id || 'team-1';
+  const me = fullName.normalize('NFC').trim().toLowerCase();
+  const mine = teams.find((t) =>
+    t.members.some((m) => m.split(' (')[0].normalize('NFC').toLowerCase() === me)
+  );
+  return mine?.id || '';
 }
 
 export function PhotoGridSection({
@@ -81,7 +86,7 @@ export function PhotoGridSection({
   const [decodedIds, setDecodedIds] = useState<number[]>(() => loadDecodedIds(user.email));
   const [wrongOptionIdx, setWrongOptionIdx] = useState<number | null>(null);
 
-  const [teamId, setTeamId] = useState<string>(() => loadDefaultTeam(teams));
+  const [teamId, setTeamId] = useState<string>(() => loadDefaultTeam(teams, user.fullName));
   const [note, setNote] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
@@ -96,6 +101,19 @@ export function PhotoGridSection({
   const spotSubmissions = selectedSpot
     ? checkins.filter((c) => c.spotId === selectedSpot.id)
     : [];
+
+  // Đang tải ảnh thì không cho đóng, tránh mất thông báo kết quả / nộp trùng.
+  function closeModal() {
+    if (!submitting) setSelectedSpotId(null);
+  }
+
+  const modalOpen = selectedSpotId !== null;
+  useEffect(() => {
+    document.body.style.overflow = modalOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [modalOpen]);
 
   function handleSelectTeam(nextTeamId: string) {
     setTeamId(nextTeamId);
@@ -149,6 +167,10 @@ export function PhotoGridSection({
 
   async function handleUploadAndSubmit() {
     if (!selectedSpot) return;
+    if (!teamId) {
+      setFeedback({ type: 'err', text: 'Hãy chọn đội của bạn trước khi nộp nhé!' });
+      return;
+    }
     if (!selectedFile) {
       setFeedback({ type: 'err', text: 'Hãy chọn hoặc chụp 1 bức ảnh của đội trước khi nộp nhé!' });
       return;
@@ -274,6 +296,11 @@ export function PhotoGridSection({
                         ? 'Đã giải mã ✓'
                         : `Tọa độ #0${spot.id}`}
                 </div>
+                {checkins.some(
+                  (c) => c.spotId === spot.id && c.teamId === teamId && c.status !== 'rejected'
+                ) && (
+                  <div className="text-[9px] text-[#9FF0C0] font-bold mt-0.5">✓ Đội bạn đã nộp</div>
+                )}
                 {submittedCount > 0 && (
                   <div className="text-[9px] text-[#F4DFB6] font-semibold mt-0.5">
                     {submittedCount} đội đã nộp ảnh
@@ -289,7 +316,7 @@ export function PhotoGridSection({
       {selectedSpot && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={() => setSelectedSpotId(null)}
+          onClick={closeModal}
         >
           <div
             className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col"
@@ -306,7 +333,7 @@ export function PhotoGridSection({
               />
               <button
                 type="button"
-                onClick={() => setSelectedSpotId(null)}
+                onClick={closeModal}
                 className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 cursor-pointer"
                 aria-label="Đóng"
               >
@@ -429,6 +456,9 @@ export function PhotoGridSection({
                     onChange={(e) => handleSelectTeam(e.target.value)}
                     className="w-full rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2.5 text-xs font-semibold text-[#1F2D27]"
                   >
+                    <option value="" disabled>
+                      — Chọn đội của bạn —
+                    </option>
                     {teams.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.name}
@@ -500,12 +530,16 @@ export function PhotoGridSection({
 
                   <button
                     type="button"
-                    disabled={submitting || !selectedFile}
+                    disabled={submitting || !selectedFile || !teamId}
                     onClick={handleUploadAndSubmit}
                     className="w-full rounded-2xl bg-[#2D4F3E] hover:bg-[#223D2F] disabled:opacity-50 text-white font-semibold text-xs sm:text-sm py-3 px-4 flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
                   >
                     <Upload className="w-4 h-4" />
-                    {submitting ? 'Đang nén & tải ảnh lên...' : 'Nộp ảnh cho đội'}
+                    {submitting
+                      ? 'Đang tải ảnh lên, đừng tắt trang...'
+                      : !teamId
+                        ? 'Chọn đội trước khi nộp'
+                        : 'Nộp ảnh cho đội'}
                   </button>
                 </div>
               )}
