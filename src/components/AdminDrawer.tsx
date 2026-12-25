@@ -4,7 +4,6 @@ import {
   Database,
   Download,
   RotateCcw,
-  Save,
   ShieldCheck,
   Sparkles,
   X,
@@ -21,7 +20,6 @@ interface AdminDrawerProps {
     approve: boolean,
     bonusPoints?: number
   ) => Promise<void>;
-  onUpdateZaloUrl: (url: string) => Promise<void>;
   onReload: () => Promise<void>;
 }
 
@@ -30,14 +28,11 @@ export function AdminDrawer({
   onClose,
   data,
   onApproveCheckin,
-  onUpdateZaloUrl,
   onReload,
 }: AdminDrawerProps) {
   const [statusFilter, setStatusFilter] = useState<'pending' | 'all'>('pending');
   const [spotFilter, setSpotFilter] = useState<number | 'all'>('all');
   const [zoomPhotoUrl, setZoomPhotoUrl] = useState<string | null>(null);
-  const [zaloInput, setZaloInput] = useState(data.event.zaloGroupUrl);
-  const [savingZalo, setSavingZalo] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState('');
 
@@ -67,19 +62,6 @@ export function AdminDrawer({
       setToast(err instanceof Error ? err.message : 'Lỗi khi chấm bài.');
     } finally {
       setBusyId(null);
-    }
-  }
-
-  async function handleSaveZalo() {
-    setSavingZalo(true);
-    setToast('');
-    try {
-      await onUpdateZaloUrl(zaloInput);
-      setToast('Đã lưu link nhóm Zalo mới.');
-    } catch (err) {
-      setToast(err instanceof Error ? err.message : 'Lỗi khi lưu link Zalo.');
-    } finally {
-      setSavingZalo(false);
     }
   }
 
@@ -333,27 +315,6 @@ export function AdminDrawer({
               })}
             </div>
           )}
-        </div>
-
-        {/* Zalo Group Link */}
-        <div className="bg-white rounded-2xl border border-[#E6E0D5] p-4 space-y-2.5">
-          <h3 className="text-sm font-bold text-[#1E3329]">Link Nhóm Zalo (Dự phòng)</h3>
-          <input
-            type="url"
-            value={zaloInput}
-            onChange={(e) => setZaloInput(e.target.value)}
-            placeholder="https://zalo.me/g/..."
-            className="w-full rounded-xl border border-[#DDD6C9] bg-[#FCFBF8] px-3 py-2 text-xs text-[#1F2D27]"
-          />
-          <button
-            type="button"
-            disabled={savingZalo}
-            onClick={handleSaveZalo}
-            className="w-full rounded-xl bg-[#2D4F3E] hover:bg-[#223D2F] text-white py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Save className="w-3.5 h-3.5" />
-            {savingZalo ? 'Đang lưu...' : 'Cập nhật link Zalo'}
-          </button>
         </div>
 
         {/* Export / Reset */}

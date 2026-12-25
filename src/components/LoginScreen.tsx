@@ -126,11 +126,10 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
             </p>
             <ul className="space-y-1 pl-5 list-disc">
               <li>
-                <strong>Nhân sự Alpha:</strong> Tự giải mã 9 tọa độ bí ẩn, gửi check-in, săn nhiệm vụ ẩn & chơi{' '}
-                <code className="text-[11px] bg-[#F3EFE6] px-1 rounded">/grill-me</code>.
+                <strong>Nhân sự Alpha:</strong> Tự giải mã 9 tọa độ bí ẩn & tải trực tiếp ảnh đội lên web.
               </li>
               <li>
-                <strong>Quản trị BTC:</strong> Chỉ cấp riêng cho tài khoản Admin trưởng ban tổ chức.
+                <strong>Admin BTC:</strong> Chấm đáp án đối chiếu & công bố bảng xếp hạng vào tối Gala 26/12.
               </li>
             </ul>
           </div>

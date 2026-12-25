@@ -1,31 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Camera,
-  Flame,
   Gift,
   Leaf,
   LogOut,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trophy,
 } from 'lucide-react';
 import { AdminDrawer } from './components/AdminDrawer';
 import { CountdownBanner } from './components/CountdownBanner';
-import { GrillMeSection } from './components/GrillMeSection';
 import { LeaderboardSection } from './components/LeaderboardSection';
 import { LoginScreen } from './components/LoginScreen';
 import { PhotoGridSection } from './components/PhotoGridSection';
-import { SecretMissionsSection } from './components/SecretMissionsSection';
 import { getCurrentStaff, signOutStaff } from './services/authService';
 import {
   approveCheckin,
   loadGameData,
   submitSpotCheckin,
-  toggleMissionUnlock,
   updatePhotoSpotStatus,
   updateTeamScore,
-  updateZaloUrl,
 } from './services/gameRepository';
 import type { CheckinItem, GameData, PhotoSpotStatus, StaffProfile } from './types/game';
 
@@ -37,18 +31,13 @@ const RULES = [
   },
   {
     icon: '📸',
-    title: 'Tự chụp & tải ảnh lên web',
-    desc: 'Chọn ô ảnh, giải mã tọa độ và tải thẳng ảnh đội lên — web tự nén siêu nhẹ.',
-  },
-  {
-    icon: '🔐',
-    title: 'Mở nhiệm vụ ẩn',
-    desc: 'Bất ngờ mở khóa theo khung giờ 25–26/12 để bứt tốc điểm đội.',
+    title: 'Giải mã & tải ảnh lên web',
+    desc: 'Quan sát 9 ảnh bí ẩn, tự tìm vị trí chụp và tải trực tiếp ảnh đội lên web.',
   },
   {
     icon: '✨',
-    title: 'Tổng kết Gala 26/12',
-    desc: 'Chốt điểm & trao quà vui, trà sữa, đặc sản Ninh Bình tại đêm Gala.',
+    title: 'Chấm điểm & trao giải Gala',
+    desc: 'Tối 26/12 Admin chiếu ảnh đối chiếu, chốt điểm & trao quà ngay trên sân khấu.',
   },
 ];
 
@@ -163,7 +152,7 @@ export default function App() {
               onClick={() => void fetchAll(isDemo)}
               disabled={loadingData}
               className="w-8 h-8 rounded-xl border border-[#E2DBD0] bg-white text-[#4E6057] hover:text-[#2D4F3E] flex items-center justify-center cursor-pointer"
-              title="Làm mới điểm"
+              title="Làm mới dữ liệu"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
             </button>
@@ -175,7 +164,7 @@ export default function App() {
                 className="relative px-2.5 h-8 rounded-xl bg-[#FDF3E3] border border-[#E6CFA8] text-[#8A5A19] text-xs font-bold flex items-center gap-1 cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>BTC</span>
+                <span>Chấm Gala</span>
                 {pendingCount > 0 && (
                   <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#D97736] text-white text-[10px]">
                     {pendingCount}
@@ -201,23 +190,25 @@ export default function App() {
         {/* Hero & Countdown */}
         <CountdownBanner event={gameData.event} onJumpTo={handleJumpTo} />
 
-        {/* Short Rules Grid (4 concise cards) */}
+        {/* Short Rules Grid (3 concise cards) */}
         <section>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {RULES.map((rule) => (
               <div
                 key={rule.title}
-                className="rounded-2xl bg-white border border-[#E8E2D7] p-3.5 shadow-2xs"
+                className="rounded-2xl bg-white border border-[#E8E2D7] p-3.5 shadow-2xs flex sm:block items-start gap-3"
               >
-                <div className="text-lg mb-1">{rule.icon}</div>
-                <div className="text-xs font-extrabold text-[#1E3329]">{rule.title}</div>
-                <p className="text-[11px] text-[#5E6E66] mt-0.5 leading-snug">{rule.desc}</p>
+                <div className="text-xl sm:mb-1 shrink-0">{rule.icon}</div>
+                <div>
+                  <div className="text-xs font-extrabold text-[#1E3329]">{rule.title}</div>
+                  <p className="text-[11px] text-[#5E6E66] mt-0.5 leading-snug">{rule.desc}</p>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* 3x3 Photo Scavenger Hunt Grid */}
+        {/* 3x3 Mystery Photo Scavenger Hunt Grid */}
         <PhotoGridSection
           spots={gameData.photoGrid}
           teams={gameData.teams}
@@ -233,19 +224,6 @@ export default function App() {
             setGameData(next);
           }}
         />
-
-        {/* Secret Missions */}
-        <SecretMissionsSection
-          missions={gameData.secretMissions}
-          user={user}
-          onAdminToggleUnlock={async (missionId, unlocked) => {
-            const next = await toggleMissionUnlock(gameData, missionId, unlocked);
-            setGameData(next);
-          }}
-        />
-
-        {/* /grill-me Interactive Corner */}
-        <GrillMeSection prompts={gameData.grillMePrompts} />
 
         {/* Leaderboard & Teams */}
         <LeaderboardSection
@@ -271,7 +249,7 @@ export default function App() {
             <p className="text-xs text-[#5E6E66] mt-0.5">{gameData.event.budgetNote}</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {gameData.prizes.map((prize) => (
               <div
                 key={prize.id}
@@ -288,18 +266,16 @@ export default function App() {
         </section>
 
         <footer className="pt-2 pb-4 text-center text-[11px] text-[#7D8C84]">
-          Alpha Education · Ninh Bình Bonding 2026 · Đồng bộ phân quyền Supabase Alpha Academy
+          Alpha Education · Ninh Bình Bonding 2026 · Tự vận hành qua Supabase Alpha Academy
         </footer>
       </main>
 
-      {/* Bottom Sticky Mobile Navigation */}
+      {/* Bottom Sticky Mobile Navigation (3 clean tabs) */}
       <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E0D5] safe-bottom">
-        <div className="max-w-2xl mx-auto grid grid-cols-5 px-1 pt-1.5">
+        <div className="max-w-2xl mx-auto grid grid-cols-3 px-2 pt-1.5">
           {[
-            { id: 'photo-grid', label: '9 Ô Ảnh', icon: Camera },
-            { id: 'secret-missions', label: 'Ẩn Số', icon: Sparkles },
-            { id: 'grill-me', label: 'Grill Me', icon: Flame },
-            { id: 'leaderboard', label: 'Xếp Hạng', icon: Trophy },
+            { id: 'photo-grid', label: '9 Ô Ảnh Bí Ẩn', icon: Camera },
+            { id: 'leaderboard', label: 'Đội & Xếp Hạng', icon: Trophy },
             { id: 'prizes', label: 'Giải Thưởng', icon: Gift },
           ].map((item) => {
             const Icon = item.icon;
@@ -314,24 +290,20 @@ export default function App() {
                 }`}
               >
                 <Icon className={`w-4 h-4 mb-0.5 ${active ? 'scale-110' : ''}`} />
-                <span className="text-[10px]">{item.label}</span>
+                <span className="text-[11px]">{item.label}</span>
               </button>
             );
           })}
         </div>
       </nav>
 
-      {/* Admin BTC Drawer */}
+      {/* Admin BTC Gala Review Drawer */}
       <AdminDrawer
         open={adminOpen}
         onClose={() => setAdminOpen(false)}
         data={gameData}
         onApproveCheckin={async (checkin: CheckinItem, approve: boolean, bonusPoints = 0) => {
           const next = await approveCheckin(gameData, checkin, approve, bonusPoints);
-          setGameData(next);
-        }}
-        onUpdateZaloUrl={async (url: string) => {
-          const next = await updateZaloUrl(gameData, url);
           setGameData(next);
         }}
         onReload={() => fetchAll(isDemo)}

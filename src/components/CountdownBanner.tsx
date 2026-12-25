@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Camera, ExternalLink, Mountain, Sparkles, Trophy } from 'lucide-react';
+import { Camera, Mountain, Sparkles, Trophy } from 'lucide-react';
 import type { EventConfig } from '../types/game';
 
 interface CountdownBannerProps {
@@ -98,32 +98,23 @@ export function CountdownBanner({ event, onJumpTo }: CountdownBannerProps) {
         </div>
 
         {/* Quick actions */}
-        <div className="mt-4 grid grid-cols-3 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => onJumpTo('photo-grid')}
-            className="rounded-xl bg-[#D98E3A] hover:bg-[#C67E2D] active:scale-[0.98] text-white font-semibold text-xs py-2.5 px-2 flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
+            className="rounded-xl bg-[#D98E3A] hover:bg-[#C67E2D] active:scale-[0.98] text-white font-semibold text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5 shrink-0" />
-            <span>9 ô ảnh</span>
+            <span>Săn 9 ô ảnh bí ẩn</span>
           </button>
           <button
             type="button"
             onClick={() => onJumpTo('leaderboard')}
-            className="rounded-xl bg-white/15 hover:bg-white/25 active:scale-[0.98] text-white font-semibold text-xs py-2.5 px-2 flex items-center justify-center gap-1.5 transition cursor-pointer"
+            className="rounded-xl bg-white/15 hover:bg-white/25 active:scale-[0.98] text-white font-semibold text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Trophy className="w-3.5 h-3.5 shrink-0" />
-            <span>Xếp hạng</span>
+            <span>Xem đội & Xếp hạng</span>
           </button>
-          <a
-            href={event.zaloGroupUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-xl bg-white text-[#213D30] hover:bg-[#F5F1E8] active:scale-[0.98] font-semibold text-xs py-2.5 px-2 flex items-center justify-center gap-1.5 shadow-sm transition"
-          >
-            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-            <span>Nhóm Zalo</span>
-          </a>
         </div>
       </div>
     </section>

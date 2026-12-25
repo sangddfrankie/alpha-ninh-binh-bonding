@@ -374,26 +374,20 @@
     {
       "id": "p1",
       "name": "Giải Nhất Tích Điểm",
-      "badge": "Quán quân Ninh Bình",
-      "reward": "Combo Đặc sản Ninh Bình & Trà sữa Full-topping cho cả đội (~450k)"
+      "badge": "Quán quân 9 Ô Ảnh",
+      "reward": "Combo Đặc sản Ninh Bình & Trà sữa Full-topping cho cả đội (~500k)"
     },
     {
       "id": "p2",
       "name": "Giải Thẩm Mỹ / Ăn Ảnh Nhất",
       "badge": "Best Visual",
-      "reward": "Set quà đặc sản Cơm cháy / Trà sen & Chứng nhận tinh thần (~250k)"
+      "reward": "Set quà đặc sản Cơm cháy / Trà sen & Chứng nhận tinh thần (~300k)"
     },
     {
       "id": "p3",
-      "name": "Giải Nhiệt Huyết / Phá Băng",
+      "name": "Giải Nhiệt Huyết / Chụp Nhanh Nhất",
       "badge": "Best Bonding",
-      "reward": "Quà vui đồng đội & Voucher trà sữa liên cơ sở (~200k)"
-    },
-    {
-      "id": "p4",
-      "name": "Giải Duyên Dáng /grill-me",
-      "badge": "Gala Highlight",
-      "reward": "Quà lưu niệm Ninh Bình & Vinh danh trên sân khấu Gala (~100k)"
+      "reward": "Quà vui đồng đội & Voucher trà sữa liên phòng (~200k)"
     }
   ]
 }
