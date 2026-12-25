@@ -75,44 +75,24 @@
     },
     {
       "id": 4,
-      "title": "Ô #04 · Tọa độ bí ẩn",
-      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
-      "secretLocation": "Tuyệt Tịnh Cốc (Động Am Tiên) — Góc lòng hồ ngọc bích (13:45 – 15:15)",
-      "imageUrl": "./images/spot-4.jpg",
+      "title": "Ô #04 · Chủ đề: Trái tim đồng đội",
+      "subtitle": "Chụp theo chủ đề, ở bất cứ đâu trong chuyến đi",
+      "secretLocation": "Chủ đề tự do — Trái tim đồng đội",
+      "imageUrl": "./images/theme-4.svg",
       "points": 100,
-      "hint": "Chụp ảnh góc nghiêng nghệ thuật toàn đội bên bờ đá, lấy trọn sắc xanh của núi và mặt nước phía sau.",
-      "decoderGame": {
-        "question": "Giải mã chặng #04: Địa danh đầu giờ chiều 26/12 nổi tiếng với mặt nước xanh ngọc bích nằm lọt thỏm giữa vách núi là chặng nào?",
-        "options": [
-          "Chặng đầu giờ chiều (13:45 – 15:15)",
-          "Chặng sáng sớm tại Villa",
-          "Chặng tối Gala BBQ"
-        ],
-        "correctIndex": 0,
-        "decodedClue": "Chặng 13:45 – 15:15 · Sau khi bước qua đường hầm đá mát lạnh, hãy đi dạo men theo bờ nước để tìm đúng góc!"
-      },
+      "hint": "Cả đội cùng ghép thành một hình trái tim bằng người hoặc bằng tay, thấy đủ mặt mọi người.",
       "status": "open",
       "isSpecialSlot": false,
       "completedByTeams": []
     },
     {
       "id": 5,
-      "title": "Ô #05 · Tọa độ bí ẩn",
-      "subtitle": "Quan sát ảnh thực tế & tự tìm vị trí",
-      "secretLocation": "Tuyệt Tịnh Cốc (Động Am Tiên) — Bức tường thành đá cổ rêu phong (13:45 – 15:15)",
-      "imageUrl": "./images/spot-5.jpg",
+      "title": "Ô #05 · Chủ đề: Cú nhảy đồng loạt",
+      "subtitle": "Chụp theo chủ đề, ở bất cứ đâu trong chuyến đi",
+      "secretLocation": "Chủ đề tự do — Cú nhảy đồng loạt",
+      "imageUrl": "./images/theme-5.svg",
       "points": 120,
-      "hint": "Tái hiện dáng đi \"editorial\" cổ trang hoặc bước đi đồng bộ của cả đội trước bức tường đá cổ.",
-      "decoderGame": {
-        "question": "Giải mã chặng #05: Chi tiết kiến trúc nào tạo nên chất cổ kính trong bức ảnh này?",
-        "options": [
-          "Tường đá rêu phong & cổng mái ngói cổ",
-          "Nhà kính hiện đại",
-          "Bến tàu cao tốc"
-        ],
-        "correctIndex": 0,
-        "decodedClue": "Chặng đầu giờ chiều 26/12 · Tìm đoạn tường thành bằng đá cổ gần lối lên chùa trên vách núi!"
-      },
+      "hint": "Bắt khoảnh khắc cả đội cùng bật nhảy. Chỉ nhảy trên nền phẳng, tránh mép nước và bậc đá.",
       "status": "open",
       "isSpecialSlot": false,
       "completedByTeams": []
@@ -361,14 +341,46 @@
     }
   ],
   "lateArrivals": [
-    { "name": "Nguyễn Hải Ngọc", "department": "C101 · TA NTL", "note": "Lên sau" },
-    { "name": "Nguyễn Thanh Tâm", "department": "C101 · TA NTL", "note": "Lên sau" },
-    { "name": "Phạm Thị Kim Nguyên", "department": "C102 · TA ML", "note": "Lên sau" },
-    { "name": "Lương Thị Lý", "department": "C103 · TA ML", "note": "Lên sau" },
-    { "name": "Đàm Thị Ngọc Lan", "department": "C103 · TA ML", "note": "Lên sau" },
-    { "name": "Nguyễn Thị Như Quỳnh", "department": "C103 · TA ML", "note": "Lên sau" },
-    { "name": "Lê Trần Phương Thảo", "department": "C104 · TA ML", "note": "Lên sau" },
-    { "name": "Ngô Ánh Dương", "department": "C104 · TA ML", "note": "Lên sau" }
+    {
+      "name": "Nguyễn Hải Ngọc",
+      "department": "C101 · TA NTL",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Nguyễn Thanh Tâm",
+      "department": "C101 · TA NTL",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Phạm Thị Kim Nguyên",
+      "department": "C102 · TA ML",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Lương Thị Lý",
+      "department": "C103 · TA ML",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Đàm Thị Ngọc Lan",
+      "department": "C103 · TA ML",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Nguyễn Thị Như Quỳnh",
+      "department": "C103 · TA ML",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Lê Trần Phương Thảo",
+      "department": "C104 · TA ML",
+      "note": "Lên sau"
+    },
+    {
+      "name": "Ngô Ánh Dương",
+      "department": "C104 · TA ML",
+      "note": "Lên sau"
+    }
   ],
   "prizes": [
     {

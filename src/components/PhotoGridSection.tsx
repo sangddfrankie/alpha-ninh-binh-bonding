@@ -294,7 +294,9 @@ export function PhotoGridSection({
                       ? 'Ô đặc biệt ★'
                       : isDecoded
                         ? 'Đã giải mã ✓'
-                        : `Tọa độ #0${spot.id}`}
+                        : spot.decoderGame
+                          ? `Tọa độ #0${spot.id}`
+                          : 'Chụp theo chủ đề'}
                 </div>
                 {checkins.some(
                   (c) => c.spotId === spot.id && c.teamId === teamId && c.status !== 'rejected'

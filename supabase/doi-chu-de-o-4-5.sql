@@ -1,0 +1,4 @@
+-- Đổi ô #4 và #5 sang chủ đề tự do. Chỉ sửa 2 dòng này, không đụng điểm, đội hay bài đã nộp.
+update public.bonding_photo_spots set title='Ô #04 · Chủ đề: Trái tim đồng đội', subtitle='Chụp theo chủ đề, ở bất cứ đâu trong chuyến đi', secret_location='Chủ đề tự do — Trái tim đồng đội', image_url='./images/theme-4.svg', hint='Cả đội cùng ghép thành một hình trái tim bằng người hoặc bằng tay, thấy đủ mặt mọi người.', decoder_game=null where id=4;
+update public.bonding_photo_spots set title='Ô #05 · Chủ đề: Cú nhảy đồng loạt', subtitle='Chụp theo chủ đề, ở bất cứ đâu trong chuyến đi', secret_location='Chủ đề tự do — Cú nhảy đồng loạt', image_url='./images/theme-5.svg', hint='Bắt khoảnh khắc cả đội cùng bật nhảy. Chỉ nhảy trên nền phẳng, tránh mép nước và bậc đá.', decoder_game=null where id=5;
+select id, title, image_url, status from public.bonding_photo_spots where id in (4,5) order by id;
